@@ -1,0 +1,84 @@
+// @vitest-environment jsdom
+import { expect, it, vi } from 'vitest'
+import html from '../index.html?raw'
+import en from '../src/ui/en'
+import itText from '../src/ui/it'
+
+it('renders both languages, permission errors, stage and keyboard mute', async () => {
+  document.documentElement.innerHTML = html
+  const get = (id: string) => document.getElementById(id) as HTMLSelectElement
+  const change = (id: string, value: string) => {
+    get(id).value = value
+    get(id).dispatchEvent(new Event('change'))
+  }
+  const track = { stop: vi.fn() }
+  const getUserMedia = vi
+    .fn()
+    .mockRejectedValueOnce({ name: 'NotAllowedError' })
+    .mockResolvedValue({
+      getVideoTracks: () => [track],
+      getTracks: () => [track],
+    })
+  Object.defineProperty(navigator, 'mediaDevices', {
+    value: {
+      getUserMedia,
+      enumerateDevices: async () => [],
+      addEventListener: vi.fn(),
+    },
+  })
+  const video = document.querySelector('video')!
+  video.requestVideoFrameCallback = vi.fn(() => 1)
+  video.play = vi.fn(async () => {})
+  let ready: () => void
+  vi.stubGlobal(
+    'Worker',
+    class {
+      onmessage!: (e: unknown) => void
+      constructor() {
+        ready = () =>
+          this.onmessage({ data: { type: 'ready', backend: 'CPU' } })
+      }
+      terminate() {}
+    },
+  )
+  vi.stubGlobal(
+    'AudioContext',
+    class {
+      createOscillator() {
+        return {
+          connect: (node: unknown) => node,
+          start: vi.fn(),
+          stop: vi.fn(),
+        }
+      }
+      createGain() {
+        return {
+          connect: vi.fn(),
+          gain: { cancelAndHoldAtTime: vi.fn(), setTargetAtTime: vi.fn() },
+        }
+      }
+      async resume() {}
+      async close() {}
+    },
+  )
+  await import('../src/main')
+  expect(Object.keys(en)).toEqual(Object.keys(itText))
+  change('language', 'it')
+  expect(document.querySelector('h1')!.textContent).toBe(itText.intro)
+  get('start').click()
+  await vi.waitFor(() => expect(get('status').textContent).toBe(itText.denied))
+  change('language', 'en')
+  expect(get('status').textContent).toBe(en.denied)
+  get('start').click()
+  await vi.waitFor(() => expect(get('status').textContent).toBe(en.loading))
+  ready!()
+  expect(get('stage').hidden).toBe(false)
+  expect(get('hint').textContent).toBe(en.both)
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'M' }))
+  expect(get('muteLabel').textContent).toBe(en.unmute)
+  change('language', 'it')
+  expect(get('muteLabel').textContent).toBe(itText.unmute)
+  get('stop').click()
+  expect(track.stop).toHaveBeenCalled()
+  expect(get('welcome').hidden).toBe(false)
+})

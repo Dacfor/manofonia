@@ -1,0 +1,77 @@
+import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision'
+import { mirrorPalm, type Palm } from '../gestures/hands'
+
+type Backend = 'GPU' | 'CPU'
+export type Reply =
+  | { type: 'ready'; backend: Backend }
+  | { type: 'error' }
+  | { type: 'frame'; time: number; palms: Palm[]; backend: Backend }
+const send = (reply: Reply) => self.postMessage(reply)
+let detector: HandLandmarker
+let backend: Backend
+let model: ArrayBuffer
+const files = FilesetResolver.forVisionTasks('/wasm', true)
+
+async function create(delegate: Backend) {
+  backend = delegate
+  // MediaPipe clears ModuleFactory after initialization. A distinct module URL
+  // forces the factory to run again if a GPU attempt has already consumed it.
+  const paths = await files
+  detector = await HandLandmarker.createFromOptions(
+    {
+      ...paths,
+      wasmLoaderPath: paths.wasmLoaderPath + '?' + delegate,
+    },
+    {
+      baseOptions: {
+        modelAssetBuffer: new Uint8Array(model.slice(0)),
+        delegate,
+      },
+      runningMode: 'VIDEO',
+      numHands: 2,
+    },
+  )
+}
+
+async function init() {
+  const response = await fetch('/hand_landmarker.task')
+  if (!response.ok) throw Error()
+  model = await response.arrayBuffer()
+  try {
+    if (!new OffscreenCanvas(1, 1).getContext('webgl2')) throw Error()
+    await create('GPU')
+  } catch {
+    await create('CPU')
+  }
+  send({ type: 'ready', backend })
+}
+
+self.onmessage = async ({
+  data,
+}: MessageEvent<{ bitmap: ImageBitmap; time: number }>) => {
+  const { bitmap, time } = data
+  try {
+    let result
+    try {
+      result = detector.detectForVideo(bitmap, time)
+    } catch (error) {
+      if (backend === 'CPU') throw error
+      try {
+        detector.close()
+      } catch {
+        /* context lost */
+      }
+      await create('CPU')
+      result = detector.detectForVideo(bitmap, time)
+    }
+    const palms = result.landmarks.map((points, i) =>
+      mirrorPalm(points, result.handedness[i][0].categoryName),
+    )
+    send({ type: 'frame', time, palms, backend })
+  } catch {
+    send({ type: 'error' })
+  } finally {
+    bitmap.close()
+  }
+}
+void init().catch(() => send({ type: 'error' }))

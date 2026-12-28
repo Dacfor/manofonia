@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Manofonia</title>
+  </head>
+  <body>
+    <header>
+      <strong
+        ><svg width="36" height="32" viewBox="0 0 36 32" aria-hidden="true">
+          <path
+            d="M3 12v8M10 6v20M17 12v8M24 3v26M31 10v12"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="4"
+            stroke-linecap="round"
+          /></svg
+        >Manofonia</strong
+      >
+      <select id="language">
+        <option value="it">Italiano</option>
+        <option value="en">English</option>
+      </select>
+    </header>
+    <main>
+      <section id="welcome">
+        <div class="intro">
+          <small>Theremin</small>
+          <h1 data-t="intro"></h1>
+          <p data-t="help"></p>
+          <label for="camera" data-t="camera"></label>
+          <select id="camera"></select>
+          <button id="start">
+            <span data-t="start"></span> <span aria-hidden="true">→</span>
+          </button>
+          <p class="fine" data-t="privacy"></p>
+          <p id="status" role="status"></p>
+        </div>
+        <div class="art" aria-hidden="true">
+          <svg viewBox="0 0 600 560" id="waves"></svg>
+          <div class="legend">
+            <span data-t="volume"></span><span data-t="pitch"></span>
+          </div>
+        </div>
+      </section>
+      <section id="stage" hidden>
+        <div>
+          <div class="screen">
+            <video muted playsinline></video>
+            <div id="zone"></div>
+            <div class="legend">
+              <span id="left"></span><span id="right"></span>
+            </div>
+            <i id="Left" hidden></i><i id="Right" hidden></i>
+            <output id="hint"></output>
+          </div>
+          <div class="stats">
+            <span id="backend"></span><span id="fps"></span
+            ><span><span data-t="latency"></span> <b id="latency"></b></span>
+          </div>
+          <p id="slow" hidden data-t="slow"></p>
+        </div>
+        <aside>
+          <div class="row">
+            <h2>Theremin</h2>
+            <output id="note">·</output>
+          </div>
+          <button id="mute" aria-keyshortcuts="M">
+            <span id="muteLabel"></span> <kbd>M</kbd>
+          </button>
+          <label for="mode" data-t="mode"></label>
+          <select id="mode">
+            <option value="free" data-t="free"></option>
+            <option value="major" data-t="major"></option>
+            <option value="minor" data-t="minor"></option>
+            <option value="pentatonic" data-t="pentatonic"></option>
+          </select>
+          <label for="key" data-t="key"></label
+          ><select id="key" disabled></select>
+          <label for="master" data-t="master"></label>
+          <input id="master" type="range" min="0" max="100" value="45" />
+          <label class="row"
+            ><input type="checkbox" id="lefty" /><span data-t="lefty"></span
+          ></label>
+          <button id="calibrate" data-t="calibrate"></button>
+          <button id="stop" data-t="stop"></button>
+        </aside>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
