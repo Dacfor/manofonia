@@ -10,7 +10,10 @@ const send = (reply: Reply) => self.postMessage(reply)
 let detector: HandLandmarker
 let backend: Backend
 let model: ArrayBuffer
-const files = FilesetResolver.forVisionTasks('/wasm', true)
+const files = FilesetResolver.forVisionTasks(
+  import.meta.env.BASE_URL + 'wasm',
+  true,
+)
 
 async function create(delegate: Backend) {
   backend = delegate
@@ -20,7 +23,10 @@ async function create(delegate: Backend) {
   detector = await HandLandmarker.createFromOptions(
     {
       ...paths,
-      wasmLoaderPath: paths.wasmLoaderPath + '?' + delegate,
+      // Absolute URL: Vite dev rewrites root-relative dynamic imports and then
+      // refuses to serve them from public/.
+      wasmLoaderPath:
+        new URL(paths.wasmLoaderPath, import.meta.url).href + '?' + delegate,
     },
     {
       baseOptions: {
@@ -34,7 +40,7 @@ async function create(delegate: Backend) {
 }
 
 async function init() {
-  const response = await fetch('/hand_landmarker.task')
+  const response = await fetch(import.meta.env.BASE_URL + 'hand_landmarker.task')
   if (!response.ok) throw Error()
   model = await response.arrayBuffer()
   try {
