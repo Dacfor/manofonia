@@ -49,6 +49,11 @@
       <section id="stage" hidden>
         <div>
           <div class="row capture">
+            <label class="row"
+              ><input type="checkbox" checked id="showHands" /><span
+                data-t="showHands"
+              ></span
+            ></label>
             <button id="record" aria-keyshortcuts="R">
               <span id="recordLabel"></span> <kbd>R</kbd>
             </button>
@@ -71,6 +76,12 @@
           <div class="screen">
             <video muted playsinline></video>
             <div id="zone"></div>
+            <canvas
+              id="overlay"
+              width="800"
+              height="600"
+              aria-hidden="true"
+            ></canvas>
             <div class="legend">
               <span id="left"></span><span id="right"></span>
             </div>

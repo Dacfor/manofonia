@@ -45,6 +45,8 @@ Se il tracking non parte, controlla `public/hand_landmarker.task` e riesegui `np
 
 ### Il mio brano
 
+**Mani e valori** è attivo all’avvio anche nelle registrazioni. Mostra le 21 articolazioni, nota e frequenza, volume gestuale o intensità degli effetti assegnati. Disattivalo per tenere solo gli indicatori di posizione sul palco. Il testo non viene specchiato.
+
 1. Dal palco apri un MP3 o WAV locale. Sotto il video compaiono forma d’onda, durata e comandi. Usa Riproduci/Ferma o Spazio (fuori dai campi), Ripeti e i due volumi indipendenti. M silenzia tutto senza fermare il tempo. Uscendo dal palco il file viene rilasciato.
 2. In **Suona** il brano non riceve effetti. Seleziona una scala e la tonalità del brano per accordare il theremin, oppure glide libero. La tonalità non traspone il file.
 3. In **Effetti** il theremin tace. Alza la destra per aprire il filtro, aprila per la risonanza. Alza la sinistra per il riverbero, allontana le mani per il delay, chiudi il pugno sinistro per ripetere un sedicesimo. Imposta 40–240 BPM o batti più volte il tempo. Il delay dura un quarto.
@@ -92,6 +94,8 @@ With computer and phone on the same Wi-Fi, run `npm run dev:phone`, allow privat
 If tracking fails, check `public/hand_landmarker.task` and rerun `npm ci` to populate `public/wasm`. Close other camera apps and check both system and site permissions. Check audio output and tab mute settings if silent.
 
 ### My track
+
+**Hand overlay** starts enabled, including in recordings. It shows all 21 joints, note and frequency, gesture volume or mapped effect intensities. Disable it for just the position dots on stage. Labels are never mirrored.
 
 1. Open a local MP3 or WAV on the stage. Below the video, check the waveform and duration. Use Play/Stop or Space outside form fields, Loop and independent volume sliders. M mutes both without stopping playback. Leaving the stage releases the track.
 2. **Perform** leaves the track dry. Set its key and scale to tune the theremin, or use free glide. The key does not transpose the file.

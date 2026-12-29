@@ -11,6 +11,7 @@ import {
   type Gesture,
 } from '../gestures/effects'
 import type { Hand } from '../gestures/hands'
+import { percent, sides, type Labels } from '../visuals/overlay'
 
 const node = (id: string) => document.getElementById(id)!
 const input = (id: string) => node(id) as HTMLInputElement
@@ -155,6 +156,7 @@ export function gesturesToTrack(
   now: number,
   area: { top: number; bottom: number },
   calibrating: boolean,
+  labels: Labels,
 ) {
   const signals = controls.read(
     hands.Left.at(now),
@@ -173,5 +175,16 @@ export function gesturesToTrack(
         )
   }
   track?.apply(fx)
+  for (const { effect, active, choice } of rows) {
+    if (!active.checked) continue
+    for (const side of sides) {
+      if (
+        choice.value === 'distance' ||
+        choice.value.startsWith(side.toLowerCase())
+      ) {
+        labels[side].push(t[effect] + '  ' + percent(fx[effect]))
+      }
+    }
+  }
   return controls.reset
 }

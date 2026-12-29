@@ -1,6 +1,9 @@
 export type Side = 'Left' | 'Right'
 export type Point = { x: number; y: number }
-export type Palm = Point & { side: Side; open?: number }
+export type Palm = Point & { side: Side; open?: number; landmarks?: Point[] }
+export function mirrorJoints(points: Point[]) {
+  return points.map(({ x, y }) => ({ x: 1 - x, y }))
+}
 export const HOLD = 150
 
 // Inference sees the original camera image, so x is mirrored for the stage.
@@ -47,13 +50,14 @@ export class Hand {
   get lastSeen() {
     return this.last
   }
-  private point?: Point & { open: number }
-  update(palm: Point & { open?: number }, time: number) {
+  private point?: Point & { open: number; landmarks?: Point[] }
+  update(palm: Point & { open?: number; landmarks?: Point[] }, time: number) {
     this.last = time
     this.point = {
       x: this.x.step(palm.x, time),
       y: this.y.step(palm.y, time),
       open: this.spread.step(palm.open ?? 0, time),
+      landmarks: palm.landmarks,
     }
   }
   at(time: number) {

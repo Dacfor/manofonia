@@ -2,6 +2,7 @@ import './ui/style.css'
 import it from './ui/it'
 import en from './ui/en'
 import { Voice } from './audio/voice'
+import { drawHands, percent, type Labels } from './visuals/overlay'
 import { initRecord, localizeRecord, finishRecording } from './ui/record'
 import {
   initSong,
@@ -29,6 +30,10 @@ const el = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById(id) as T
 const select = (id: string) => el<HTMLSelectElement>(id)
 const video = document.querySelector('video')!
+const overlay = el<HTMLCanvasElement>('overlay')
+const showHands = el<HTMLInputElement>('showHands')
+let handLabels: Labels = { Left: [], Right: [] }
+let pen: CanvasRenderingContext2D | null = null
 const camera = select('camera'),
   mode = select('mode'),
   key = select('key')
@@ -139,6 +144,7 @@ function stop(error?: Key) {
   stream?.getTracks().forEach((track) => track.stop())
   video.srcObject = null
   hands = { Left: new Hand(), Right: new Hand() }
+  pen?.clearRect(0, 0, overlay.width, overlay.height)
   previous = sample = notice = undefined
   muted = calibrate.disabled = start.disabled = camera.disabled = false
   el('welcome').hidden = false
@@ -150,6 +156,17 @@ function stop(error?: Key) {
 }
 
 function render(now: number, age: number) {
+  handLabels = { Left: [], Right: [] }
+  perform(now, age)
+  if (!pen && (hands.Left.at(now) || hands.Right.at(now)))
+    pen = overlay.getContext('2d')
+  if (pen) {
+    pen.clearRect(0, 0, overlay.width, overlay.height)
+    if (showHands.checked) drawHands(pen, hands, now, handLabels)
+  }
+}
+
+function perform(now: number, age: number) {
   const left = hands.Left.at(now),
     right = hands.Right.at(now)
   for (const side of ['Left', 'Right'] as Side[]) {
@@ -176,7 +193,7 @@ function render(now: number, age: number) {
         ? t.both
         : ''
   if (inEffects()) {
-    const reset = gesturesToTrack(hands, now, area, !!sample)
+    const reset = gesturesToTrack(hands, now, area, !!sample, handLabels)
     if (!sample)
       el('hint').textContent = reset
         ? t.original
@@ -188,6 +205,8 @@ function render(now: number, age: number) {
     return
   }
   if (!left || !right || sample) {
+    handLabels.Left = [lefty.checked ? t.pitch : t.volume]
+    handLabels.Right = [lefty.checked ? t.volume : t.pitch]
     previous = undefined
     el('note').textContent = '·'
     voice?.silence()
@@ -203,6 +222,13 @@ function render(now: number, age: number) {
   )
   const midi = Math.round(previous)
   el('note').textContent = notes[midi % 12] + (Math.floor(midi / 12) - 1)
+  handLabels[pitchSide(lefty.checked)] = [
+    t.noteName + '  ' + el('note').textContent,
+    Math.round(frequency(previous)) + ' Hz',
+  ]
+  handLabels[pitchSide(!lefty.checked)] = [
+    t.volume + '  ' + percent(height(volume, area)),
+  ]
   if (!muted)
     voice?.play(
       frequency(previous),
@@ -395,6 +421,7 @@ initRecord(
       left: hands.Left.at(now),
       right: hands.Right.at(now),
       caption: el('title').textContent + '  ' + el('note').textContent,
+      overlay: showHands.checked ? overlay : undefined,
     }
   },
 )

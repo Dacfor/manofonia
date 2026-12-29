@@ -1,4 +1,6 @@
 export default {
+  showHands: 'Mani e valori',
+  noteName: 'Nota',
   record: 'Registra',
   finish: 'Ferma video',
   saving: 'Salvataggio…',

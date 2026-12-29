@@ -1,4 +1,6 @@
 export default {
+  showHands: 'Hand overlay',
+  noteName: 'Note',
   record: 'Record',
   finish: 'Stop recording',
   saving: 'Saving…',

@@ -1,5 +1,5 @@
 import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision'
-import { mirrorPalm, type Palm } from '../gestures/hands'
+import { mirrorPalm, mirrorJoints, type Palm } from '../gestures/hands'
 import { openness } from '../gestures/effects'
 
 type Backend = 'GPU' | 'CPU'
@@ -75,6 +75,7 @@ self.onmessage = async ({
     }
     const palms = result.landmarks.map((points, i) => {
       const palm = mirrorPalm(points, result.handedness[i][0].categoryName)
+      palm.landmarks = mirrorJoints(points)
       palm.open = openness(points, { x: 1 - palm.x, y: palm.y })
       return palm
     })

@@ -6,6 +6,7 @@ export type Scene = {
   right?: Point
   area: { top: number; bottom: number }
   caption: string
+  overlay?: HTMLCanvasElement
 }
 export type Options = {
   portrait: boolean
@@ -74,8 +75,9 @@ export function capture(
       ctx.drawImage(video, 0, 0, w, h)
       ctx.restore()
     }
-    if (!options.hideCamera && !options.guides) return
     const frame = scene()
+    if (frame.overlay) ctx.drawImage(frame.overlay, x, y, w, h)
+    if (!options.hideCamera && !options.guides) return
     if (options.guides) {
       const { top, bottom } = frame.area
       ctx.strokeStyle = '#ffffff80'
