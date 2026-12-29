@@ -1,4 +1,5 @@
 export default {
+  fillFrame: 'Fill frame (center crop)',
   instrumentChoice: 'Instrument',
   accordion: 'Accordion',
   piano: 'Air piano',

@@ -13,7 +13,7 @@ let url: string | undefined
 
 function display() {
   record.disabled = phase === 'saving'
-  for (const id of ['ratio', 'guides', 'hideCamera'])
+  for (const id of ['ratio', 'guides', 'hideCamera', 'fillFrame'])
     get(id).disabled = !['idle', 'failed'].includes(phase)
   get('recordLabel').textContent =
     phase === 'counting'
@@ -89,6 +89,7 @@ export function initRecord(
           audio,
           {
             portrait: get('ratio').value === 'portrait',
+            fill: get('fillFrame').checked,
             guides: get('guides').checked,
             hideCamera: get('hideCamera').checked,
           },

@@ -62,6 +62,8 @@ function scale() {
   return keyboard(mode.value as Mode, +key.value)
 }
 const overlay = el<HTMLCanvasElement>('overlay')
+const skeleton = el<HTMLCanvasElement>('skeleton')
+let handPen: CanvasRenderingContext2D | null = null
 const style = select('style'),
   autoStyle = el<HTMLInputElement>('autoStyle')
 let visual = new Visuals(),
@@ -228,6 +230,7 @@ function stop(error?: Key) {
   hands = { Left: new Hand(), Right: new Hand() }
   visual = new Visuals()
   pen?.clearRect(0, 0, overlay.width, overlay.height)
+  handPen?.clearRect(0, 0, 800, 600)
   previous = sample = notice = undefined
   muted = calibrate.disabled = start.disabled = camera.disabled = false
   el('welcome').hidden = false
@@ -269,7 +272,9 @@ function render(now: number, age: number) {
     pen.clearRect(0, 0, overlay.width, overlay.height)
     if (voice && style.value !== 'off')
       visual.draw(pen, style.value as Style, now, hands, voice.spectrum(), lite)
-    if (showHands.checked) drawHands(pen, hands, now, handLabels)
+    handPen ??= skeleton.getContext('2d')
+    handPen?.clearRect(0, 0, 800, 600)
+    if (showHands.checked && handPen) drawHands(handPen, hands, now, handLabels)
   }
 }
 
@@ -614,7 +619,10 @@ initRecord(
       left: hands.Left.at(now),
       right: hands.Right.at(now),
       caption: el('title').textContent + '  ' + el('note').textContent,
-      overlay: showHands.checked || style.value !== 'off' ? overlay : undefined,
+      overlay: style.value !== 'off' ? overlay : undefined,
+      joints: showHands.checked
+        ? { hands, now, labels: handLabels }
+        : undefined,
       keybed: kind() !== 'theremin' && !inEffects() ? keybed : undefined,
     }
   },

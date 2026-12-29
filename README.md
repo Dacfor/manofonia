@@ -68,6 +68,8 @@ Seleziona Scie, Particelle, Anello audio o Neon, oppure usa **V** per passare al
 
 ### Registrazione video
 
+Le etichette vengono disegnate a 32 px nel file, senza rimpicciolirle con la webcam. **Riempi fotogramma** elimina i margini con un ritaglio centrale nel video esportato, non nell’anteprima: tieni entrambe le mani vicino al centro. Lascia la casella vuota per mantenere l’inquadratura intera.
+
 1. Scegli **9:16** (720×1280) o **16:9** (1280×720). Per tenere entrambe le mani nel video, l’immagine specchiata rimane intera, con margini scuri. I menu non vengono registrati. Puoi includere le guide oppure scegliere **Solo gesti**, che salva gesti e grafica su sfondo scuro, senza riprendere la persona nel file. La webcam serve comunque al tracking.
 2. Premi **R** o **Registra**. Il conto alla rovescia dura tre secondi; ripremi per annullarlo. Il brano ha comandi separati: per includere l’inizio, premi Spazio appena compare il timer. Il file riceve il mix finale (M compreso), mai il microfono.
 3. Premi di nuovo R e scegli **Scarica ultimo video** in alto. MP4 se disponibile, altrimenti WebM. Restando nella scheda eviti che la registrazione termini in anticipo. Le clip restano in memoria: registrane una breve e salvala prima di ricaricare la pagina o sostituirla con un’altra.
@@ -131,6 +133,8 @@ Open **Learn** for three lessons per instrument and three in Effects mode. Pick 
 Select Trails, Particles, Spectrum ring or Neon, or press **V** to cycle. **Auto** rotates every 12 seconds. Styles follow the hands and audio mix in live view and recordings independently of Hand overlay. Below 20 FPS trails, particles and spectrum bars are reduced. For minimum load, choose Off and disable Auto.
 
 ### Video recording
+
+Labels are rendered at 32 px in the file, independently of camera size. **Fill frame** removes margins with a center crop in the exported video only, not in the preview. Keep both hands near the center. Leave it unchecked to keep the full frame.
 
 1. Pick **9:16** (720×1280) or **16:9** (1280×720). The full mirrored frame fits between dark margins to keep both hands visible. Menus are never captured. Choose optional guides or **Gestures only** to save gestures and graphics on a dark background without a camera image. Tracking still requires the camera.
 2. Press **R** or **Record** for a three-second countdown. Press again to cancel. Playback is independent: press Space when the timer appears to include the start of your track. Recording uses the final mix (including M), never the microphone.

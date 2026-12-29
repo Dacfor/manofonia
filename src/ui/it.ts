@@ -1,4 +1,5 @@
 export default {
+  fillFrame: 'Riempi fotogramma (ritaglio centrale)',
   instrumentChoice: 'Strumento',
   accordion: 'Fisarmonica',
   piano: 'Aria-piano',

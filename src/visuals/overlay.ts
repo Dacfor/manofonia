@@ -13,7 +13,40 @@ export const bones = [
 ]
 export const percent = (value: number) => Math.round(value * 100) + '%'
 
-// Use the same 800×600 logical coordinates in live view and in the export.
+export type Viewport = {
+  x: number
+  y: number
+  w: number
+  h: number
+  width: number
+  height: number
+}
+export function exportLabel(
+  p: Point,
+  west: boolean,
+  lines: number,
+  box: Viewport,
+) {
+  const w = Math.min(392, box.width / 2 - 18),
+    h = lines * 40 + 24
+  const px = box.x + p.x * box.w,
+    py = box.y + p.y * box.h
+  const min = west ? 12 : box.width / 2 + 6
+  const x = Math.max(
+    min,
+    Math.min((west ? box.width / 2 - 6 : box.width - 12) - w, px - w / 2),
+  )
+  // In portrait fit, place labels in the free space instead of hiding fingers.
+  const vertical =
+    box.y > h + 38
+      ? box.y + box.h + 24
+      : py + 130 + h < box.height
+        ? py + 115
+        : py - 115 - h
+  const y = Math.max(68, Math.min(box.height - h - 18, vertical))
+  return { x, y, w, h }
+}
+// Live view uses 800×600; export uses native pixels regardless of fit/crop.
 const W = 800,
   H = 600
 export function placeLabel(p: Point, west: boolean, lines: number) {
@@ -33,6 +66,7 @@ function skeleton(
   ctx: CanvasRenderingContext2D,
   joints: Point[],
   color: string,
+  large: boolean,
 ) {
   ctx.lineJoin = 'round'
   ctx.lineCap = 'round'
@@ -42,14 +76,14 @@ function skeleton(
     for (const i of rest) ctx.lineTo(joints[i].x * W, joints[i].y * H)
   }
   ctx.strokeStyle = color + '50'
-  ctx.lineWidth = 11
+  ctx.lineWidth = large ? 16 : 11
   ctx.stroke()
   ctx.strokeStyle = color
-  ctx.lineWidth = 3
+  ctx.lineWidth = large ? 6 : 3
   ctx.stroke()
   ctx.beginPath()
   for (const [i, p] of joints.entries()) {
-    const r = i % 4 === 0 ? 6 : 3
+    const r = (i % 4 === 0 ? 6 : 3) * (large ? 1.45 : 1)
     ctx.moveTo(p.x * W + r, p.y * H)
     ctx.arc(p.x * W, p.y * H, r, 0, Math.PI * 2)
   }
@@ -64,25 +98,40 @@ export function drawHands(
   hands: Record<Side, Hand>,
   now: number,
   labels: Labels,
+  box?: Viewport,
 ) {
   const left = hands.Left.at(now),
     right = hands.Right.at(now)
   const first = left && right && left.x > right.x ? 'Right' : 'Left'
   ctx.save()
+  ctx.save()
+  if (box) {
+    ctx.translate(box.x, box.y)
+    ctx.scale(box.w / W, box.h / H)
+  }
   for (const side of sides) {
     const joints = hands[side].at(now)?.landmarks
-    if (joints?.length === 21) skeleton(ctx, joints, colors[side])
+    if (joints?.length === 21)
+      skeleton(ctx, joints, colors[side], !!box && box.w / W < 1.65)
   }
-  ctx.font = 'bold 19px system-ui,sans-serif'
+  ctx.restore()
+  ctx.font = box
+    ? 'bold 32px Arial,sans-serif'
+    : 'bold 19px system-ui,sans-serif'
   for (const side of sides) {
     const p = hands[side].at(now),
       lines = labels[side]
     if (!p || !lines.length) continue
-    const { x, y, w, h } = placeLabel(p, side === first, lines.length)
+    const { x, y, w, h } = box
+      ? exportLabel(p, side === first, lines.length, box)
+      : placeLabel(p, side === first, lines.length)
     ctx.beginPath()
     ctx.strokeStyle = colors[side]
-    ctx.lineWidth = 2
-    ctx.moveTo(p.x * W, p.y * H)
+    ctx.lineWidth = box ? 5 : 2
+    ctx.moveTo(
+      box ? box.x + p.x * box.w : p.x * W,
+      box ? box.y + p.y * box.h : p.y * H,
+    )
     ctx.lineTo(x + w / 2, y + h / 2)
     ctx.stroke()
     ctx.beginPath()
@@ -92,7 +141,7 @@ export function drawHands(
     ctx.stroke()
     ctx.fillStyle = colors[side]
     lines.forEach((line, i) =>
-      ctx.fillText(line, x + 13, y + 27 + i * 25, w - 26),
+      ctx.fillText(line, x + 13, y + (box ? 42 + i * 40 : 27 + i * 25), w - 26),
     )
   }
   ctx.restore()

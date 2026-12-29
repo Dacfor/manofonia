@@ -85,6 +85,11 @@
               ><input id="guides" type="checkbox" /><span data-t="guides"></span
             ></label>
             <label class="row"
+              ><input id="fillFrame" type="checkbox" /><span
+                data-t="fillFrame"
+              ></span
+            ></label>
+            <label class="row"
               ><input id="hideCamera" type="checkbox" /><span
                 data-t="hideCamera"
               ></span
@@ -102,6 +107,12 @@
             ></canvas>
             <canvas
               id="overlay"
+              width="800"
+              height="600"
+              aria-hidden="true"
+            ></canvas>
+            <canvas
+              id="skeleton"
               width="800"
               height="600"
               aria-hidden="true"

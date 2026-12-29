@@ -1,6 +1,35 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { capture, layout, selectRecorder } from '../src/recorder/capture'
 import type { Voice } from '../src/audio/voice'
+import { exportLabel } from '../src/visuals/overlay'
+
+it.each([true, false])(
+  'fills the selected frame with a centered undistorted crop, portrait=%s',
+  (portrait) => {
+    const box = layout(portrait, 640, 480, true)
+    expect(box.x).toBeLessThanOrEqual(0)
+    expect(box.y).toBeLessThanOrEqual(0)
+    expect(box.w / box.h).toBeCloseTo(4 / 3)
+    expect(box.w + 2 * box.x).toBeCloseTo(box.width)
+    expect(box.h + 2 * box.y).toBeCloseTo(box.height)
+    for (const x of [0, 1])
+      for (const y of [0, 1]) {
+        const b = exportLabel({ x, y }, x === 0, 5, box)
+        expect(b.x).toBeGreaterThan(0)
+        expect(b.y).toBeGreaterThan(0)
+        expect(b.x + b.w).toBeLessThan(box.width)
+        expect(b.y + b.h).toBeLessThan(box.height)
+      }
+  },
+)
+it('uses portrait fit margins for the full-size labels', () => {
+  const box = layout(true, 640, 480)
+  const left = exportLabel({ x: 0.3, y: 0.5 }, true, 5, box)
+  const right = exportLabel({ x: 0.4, y: 0.5 }, false, 5, box)
+  expect(left.y).toBeGreaterThan(box.y + box.h)
+  expect(left.x + left.w).toBeLessThan(right.x)
+  expect(left.y + left.h).toBeLessThan(1280)
+})
 
 afterEach(() => vi.unstubAllGlobals())
 it.each([true, false])(
