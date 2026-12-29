@@ -43,6 +43,8 @@ Computer e telefono sulla stessa rete Wi-Fi: esegui `npm run dev:phone`, consent
 
 Se il tracking non parte, controlla `public/hand_landmarker.task` e riesegui `npm ci` (prepara `public/wasm`). Chiudi altri programmi che usano la camera. Se necessario verifica il permesso camera sia nel sistema sia nel sito. Per il suono controlla anche l’uscita audio e che la scheda non sia silenziata.
 
+Su dispositivi lenti il tempo di visibilità parte dall’arrivo del risultato, non dalla cattura. Se manca una mano, la nota scade dopo 150 ms dall’ultimo rilevamento ricevuto. Se il worker non risponde, l’orologio audio impone un limite di sicurezza adattivo fra 150 e 320 ms. Con latenze superiori a questo limite il suono può risultare intermittente.
+
 ### Strumenti e lezioni
 
 Scegli lo strumento sul palco in modalità Suona o usa i tasti **1**, **2**, **3**. Il pinch consiste nell’unire pollice e indice, poi separarli per rilasciare la nota. Tieni la mano rivolta verso la camera.
@@ -108,6 +110,8 @@ With computer and phone on the same Wi-Fi, run `npm run dev:phone`, allow privat
 6. Note OS, browser, GPU/CPU, FPS and latency. Target: 30 FPS. The ms readout measures frame preparation and inference only, excluding sensor and audio output. The end-to-end target is under 100 ms.
 
 If tracking fails, check `public/hand_landmarker.task` and rerun `npm ci` to populate `public/wasm`. Close other camera apps and check both system and site permissions. Check audio output and tab mute settings if silent.
+
+On slow devices the visibility timer starts when a result arrives, not when the frame was captured. A missing hand expires 150 ms after its last received detection. If the worker stalls, an independent audio clock imposes an adaptive 150–320 ms safety limit. Above that latency the sound may be intermittent.
 
 ### Instruments and lessons
 

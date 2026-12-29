@@ -33,7 +33,7 @@ import {
   liveEffects,
   lessonMappings,
 } from './ui/song'
-import { Hand, type Side } from './gestures/hands'
+import { Hand, acceptFrame, type Side } from './gestures/hands'
 import {
   pitch,
   pitchSide,
@@ -101,6 +101,7 @@ let notice: Key | undefined,
   noticeUntil = 0
 let callback = 0,
   watchdog = 0
+let expiry = 0
 
 // Two families of waveforms illustrate the two hand controls.
 for (const sign of [-1, 1]) {
@@ -214,6 +215,7 @@ function toggleMute() {
   labels()
 }
 function stop(error?: Key) {
+  clearTimeout(expiry)
   endLesson()
   keyboardState = new Keys()
   finishRecording()
@@ -241,11 +243,11 @@ function stop(error?: Key) {
   void refresh()
 }
 
-function render(now: number, age: number) {
+function render(now: number) {
   if (autoStyle.checked && now >= cycleAt) cycle(true)
   handLabels = { Left: [], Right: [] }
   performanceData = { notes: [] }
-  perform(now, age)
+  perform(now)
   checkLesson(now, performanceData, inEffects() ? liveEffects : undefined)
   const goal = activeTarget()
   keybed.hidden = inEffects() || (kind() === 'theremin' && !goal)
@@ -270,7 +272,11 @@ function render(now: number, age: number) {
     pen = overlay.getContext('2d')
   if (pen) {
     pen.clearRect(0, 0, overlay.width, overlay.height)
-    if (voice && style.value !== 'off')
+    if (
+      voice &&
+      style.value !== 'off' &&
+      (hands.Left.at(now) || hands.Right.at(now))
+    )
       visual.draw(pen, style.value as Style, now, hands, voice.spectrum(), lite)
     handPen ??= skeleton.getContext('2d')
     handPen?.clearRect(0, 0, 800, 600)
@@ -278,7 +284,7 @@ function render(now: number, age: number) {
   }
 }
 
-function perform(now: number, age: number) {
+function perform(now: number) {
   const left = hands.Left.at(now),
     right = hands.Right.at(now)
   for (const side of ['Left', 'Right'] as Side[]) {
@@ -394,7 +400,7 @@ function perform(now: number, age: number) {
       frequency(previous),
       (height(volume, area) * el<HTMLInputElement>('master').valueAsNumber) /
         100,
-      age,
+      Math.min(hands.Left.remaining(now), hands.Right.remaining(now)),
     )
 }
 
@@ -416,6 +422,22 @@ function track() {
   }
   timeout()
   session.onerror = fail
+  // Clear stale overlays and bypass gesture FX even without another frame.
+  // Synth voices additionally schedule release on the independent audio clock.
+  function refreshScene(now: number) {
+    clearTimeout(expiry)
+    render(now)
+    const deadlines = Object.values(hands)
+      .filter((hand) => hand.at(now))
+      .map((hand) => hand.remaining(now))
+    if (deadlines.length)
+      expiry = window.setTimeout(
+        () => {
+          if (worker === session) refreshScene(performance.now())
+        },
+        Math.ceil(Math.min(...deadlines)) + 1,
+      )
+  }
   const next = () => {
     callback = video.requestVideoFrameCallback(async () => {
       const time = performance.now()
@@ -443,18 +465,11 @@ function track() {
       el('latency').textContent = el('fps').textContent = '…'
       since = now
       cycleAt = now + 12000
-      render(now, 0)
+      render(now)
     } else {
-      for (const p of data.palms) hands[p.side].update(p, data.time)
-      // Never extend the release deadline when only one hand is visible.
+      acceptFrame(hands, data.palms, data.time, now)
       const age = now - data.time
-      render(
-        now,
-        Math.max(
-          age,
-          now - Math.min(hands.Left.lastSeen, hands.Right.lastSeen),
-        ),
-      )
+      refreshScene(now)
       latency += age
       frames++
       if (now - since >= 1000) {

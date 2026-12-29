@@ -5,6 +5,7 @@ export function mirrorJoints(points: Point[]) {
   return points.map(({ x, y }) => ({ x: 1 - x, y }))
 }
 export const HOLD = 150
+export const MAX_HOLD = 320
 
 // Inference sees the original camera image, so x is mirrored for the stage.
 // The label already names the user's physical hand: checked on a real webcam.
@@ -47,12 +48,28 @@ export class Hand {
   private x = new OneEuro()
   private y = new OneEuro()
   private last = -Infinity
+  private deadline = -Infinity
+  remaining(now: number) {
+    return Math.max(0, this.deadline - now)
+  }
+  missed() {
+    // Explicit negative detections never extend the ordinary 150 ms grace.
+    this.deadline = Math.min(this.deadline, this.last + HOLD)
+  }
   get lastSeen() {
     return this.last
   }
   private point?: Point & { open: number; landmarks?: Point[] }
-  update(palm: Point & { open?: number; landmarks?: Point[] }, time: number) {
-    this.last = time
+  update(
+    palm: Point & { open?: number; landmarks?: Point[] },
+    time: number,
+    received = time,
+  ) {
+    // Filter against camera time; visibility begins only when the result arrives.
+    this.last = received
+    this.deadline =
+      received +
+      Math.min(MAX_HOLD, Math.max(HOLD, (received - time) * 1.2 + 32))
     this.point = {
       x: this.x.step(palm.x, time),
       y: this.y.step(palm.y, time),
@@ -61,6 +78,20 @@ export class Hand {
     }
   }
   at(time: number) {
-    return time - this.last <= HOLD ? this.point : undefined
+    return time <= this.deadline ? this.point : undefined
+  }
+}
+
+export function acceptFrame(
+  hands: Record<Side, Hand>,
+  palms: Palm[],
+  captured: number,
+  now: number,
+) {
+  for (const side of ['Left', 'Right'] as const) {
+    const p = palms.find((p) => p.side === side)
+    // Never replay a frame that was outstanding through a prolonged stall.
+    if (p && now - captured < 2000) hands[side].update(p, captured, now)
+    else hands[side].missed()
   }
 }

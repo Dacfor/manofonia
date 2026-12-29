@@ -1,4 +1,3 @@
-import { HOLD } from '../gestures/hands'
 import { smooth } from './track'
 import { Ensemble } from './ensemble'
 import type { Tone } from '../instruments/keys'
@@ -47,14 +46,14 @@ export class Voice {
   mute(value: boolean) {
     smooth(this.output.gain, value ? 0 : 1, this.context.currentTime, 0.005)
   }
-  play(hz: number, level: number, age: number) {
+  play(hz: number, level: number, remainingMs: number) {
     const now = this.context.currentTime
     this.oscillator.frequency.setTargetAtTime(hz, now, 0.012)
     const param = this.gain.gain
     param.cancelAndHoldAtTime(now)
     param.setTargetAtTime(0.22 * level, now, 0.01)
     // Audio-clock watchdog also runs when rendering or inference stalls.
-    param.setTargetAtTime(0, now + Math.max(0, HOLD - age) / 1000, 0.005)
+    param.setTargetAtTime(0, now + remainingMs / 1000, 0.005)
   }
   silence() {
     this.ensemble?.play([], 0)

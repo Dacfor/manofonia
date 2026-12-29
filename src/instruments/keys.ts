@@ -1,9 +1,9 @@
 import type { Hand, Point, Side } from '../gestures/hands'
-import { HOLD } from '../gestures/hands'
+import { MAX_HOLD } from '../gestures/hands'
 import { clamp, scales, height, notes, type Mode } from './theremin'
 
 export type Instrument = 'theremin' | 'accordion' | 'piano'
-export type Tone = { midi: number; gain: number; age: number }
+export type Tone = { midi: number; gain: number; remainingMs: number }
 export type Sample = {
   notes: number[]
   chord?: number
@@ -72,7 +72,7 @@ export class Player {
     }
     if (time <= this.time) return
     const dt = time - this.time
-    const fresh = dt > HOLD
+    const fresh = dt >= MAX_HOLD
     const { ratio, raised } = fingers(palm.landmarks)
     const pressed = ratio < (this.pressed && !fresh ? 0.48 : 0.32)
     if (!lock || !pressed || !this.pressed || fresh)
@@ -129,7 +129,7 @@ export class Keys {
         tones[slot] = {
           midi: scale[player.key],
           gain: player.pianoGain(now),
-          age: now - hands[side].lastSeen,
+          remainingMs: hands[side].remaining(now),
         }
         sample.notes.push(scale[player.key])
       }
@@ -140,13 +140,16 @@ export class Keys {
         bellows = this.players[bass]
       const air = easy ? 0.75 : bellows.air
       if (easy || hands[bass].at(now)) sample.air = air
-      const bassAge = now - hands[bass].lastSeen
+      const bassRemaining = hands[bass].remaining(now)
       if (melody.pressed && melody.key !== undefined && air > 0.012) {
         const midi = scale[melody.key]
         tones[0] = {
           midi,
           gain: air,
-          age: Math.max(now - hands[lead].lastSeen, easy ? 0 : bassAge),
+          remainingMs: Math.min(
+            hands[lead].remaining(now),
+            easy ? Infinity : bassRemaining,
+          ),
         }
         sample.notes.push(midi)
       }
@@ -156,7 +159,7 @@ export class Keys {
           tones[i + 1] = {
             midi,
             gain: air * (i === 0 ? 0.66 : 0.35),
-            age: bassAge,
+            remainingMs: bassRemaining,
           }
         })
       }

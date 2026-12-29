@@ -1,5 +1,37 @@
 import { expect, it } from 'vitest'
-import { Hand } from '../src/gestures/hands'
+import { Hand, acceptFrame, MAX_HOLD } from '../src/gestures/hands'
+
+it('uses receipt time for a slow detector, but an explicit miss releases immediately after the ordinary grace', () => {
+  const hands = { Left: new Hand(), Right: new Hand() }
+  const player = new Keys()
+  const palms = [
+    { ...palm(0.1, 0.1), side: 'Left' as const },
+    { ...palm(0.9, 0.1), side: 'Right' as const },
+  ]
+  acceptFrame(hands, palms, 100, 310)
+  expect(hands.Left.at(310)).toBeDefined()
+  const result = player.play(hands, 310, area, 'piano', false, false, scale, 0)
+  expect(result.sample.notes).toEqual([60, 72])
+  expect(result.tones[0]?.remainingMs).toBeGreaterThan(210)
+  expect(hands.Right.at(530)).toBeDefined()
+  acceptFrame(hands, [palms[0]], 330, 540)
+  expect(hands.Right.at(540)).toBeUndefined()
+  expect(hands.Left.at(540)).toBeDefined()
+  expect(hands.Left.at(541 + MAX_HOLD)).toBeUndefined()
+  acceptFrame(hands, palms, 580, 3000)
+  expect(hands.Left.at(3000)).toBeUndefined()
+})
+it('keeps a normal 150 ms deadline despite misses and bounds the slow-device stall watchdog', () => {
+  const hands = { Left: new Hand(), Right: new Hand() }
+  const p = { ...palm(0.1, 0.2), side: 'Left' as const }
+  acceptFrame(hands, [p], 0, 15)
+  acceptFrame(hands, [], 42, 55)
+  expect(hands.Left.remaining(55)).toBe(110)
+  expect(hands.Left.at(166)).toBeUndefined()
+  acceptFrame(hands, [p], 200, 820)
+  expect(hands.Left.remaining(820)).toBe(MAX_HOLD)
+  expect(hands.Left.at(820 + MAX_HOLD + 1)).toBeUndefined()
+})
 import {
   Keys,
   Player,

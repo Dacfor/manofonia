@@ -70,7 +70,7 @@ export class Exercise {
   }
   observe(now: number, sample: Sample, fx?: Values) {
     if (this.done) return
-    if (now - this.last > 200) this.since = undefined
+    if (now - this.last > 330) this.since = undefined
     this.last = now
     if (!matches(this.goal, sample, fx)) {
       this.since = undefined

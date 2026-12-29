@@ -1,4 +1,3 @@
-import { HOLD } from '../gestures/hands'
 import { frequency } from '../instruments/theremin'
 import type { Tone } from '../instruments/keys'
 import { smooth } from './track'
@@ -53,11 +52,7 @@ class Slot {
       now,
       this.piano ? 0.005 : 0.019,
     )
-    this.amp.gain.setTargetAtTime(
-      0,
-      now + Math.max(0, HOLD - note.age) / 1000,
-      0.008,
-    )
+    this.amp.gain.setTargetAtTime(0, now + note.remainingMs / 1000, 0.008)
   }
   stop() {
     this.update(undefined, 0)
