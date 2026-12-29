@@ -39,6 +39,8 @@ export default {
   accHelp:
     'Apri e chiudi il mantice muovendo la sinistra lateralmente. Alza 1–4 dita per gli accordi. Con la destra scegli la nota in altezza e unisci pollice e indice.',
   reverse: 'In modalità mancino le mani si scambiano.',
+  notices: 'Avvisi di terze parti',
+  tryCpu: 'Mani non rilevate? Prova CPU senza ricaricare il brano',
   pianoHelp:
     'Sposta il palmo sul tasto. Unisci pollice e indice per suonare, poi riaprili. Più veloce chiudi, più forte suoni.',
   learn: 'Impara',

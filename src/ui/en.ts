@@ -39,6 +39,8 @@ export default {
   accHelp:
     'Move your left hand sideways for bellows and raise 1–4 fingers for chords. Set pitch with your right hand and pinch thumb and index.',
   reverse: 'Left-handed mode swaps hands.',
+  notices: 'Third-party notices',
+  tryCpu: 'No hands detected? Try CPU without reloading the track',
   pianoHelp:
     'Move your palm over a key. Pinch thumb and index to play, then release. A faster pinch sounds louder.',
   learn: 'Learn',

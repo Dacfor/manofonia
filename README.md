@@ -47,6 +47,8 @@ Apri [localhost:5173](http://localhost:5173/) o l’indirizzo Local indicato da 
 5. Per cinque minuti nascondi a turno ciascuna mano. Dopo 150 ms dall’ultimo rilevamento deve partire un breve rilascio senza note appese. Esci dal palco e verifica che la webcam si disattivi.
 6. Annota sistema, browser, GPU/CPU, FPS e latenza. Obiettivo: 30 FPS. I ms misurano preparazione del fotogramma e inferenza, non sensore, uscita audio o latenza totale gesto-suono (obiettivo sotto 100 ms).
 
+Se la GPU non rileva mani per 6 secondi, premi **Prova CPU** sotto il video per riavviare solo il tracking, senza perdere il brano. Aggiungi `?cpu` all’indirizzo per partire in CPU. Cambiando scheda la registrazione termina e l’audio viene silenziato, ma la sessione resta aperta. La calibrazione riguarda theremin, fisarmonica ed effetti. Anteprima ed export rispettano le proporzioni della camera. Trovi gli avvisi di terze parti nella guida.
+
 Se il tracking non parte, controlla `public/hand_landmarker.task` e riesegui `npm ci` (prepara `public/wasm`). Chiudi altri programmi che usano la camera. Se necessario verifica il permesso camera sia nel sistema sia nel sito. Per il suono controlla anche l’uscita audio e che la scheda non sia silenziata.
 
 Su dispositivi lenti il tempo di visibilità parte dall’arrivo del risultato, non dalla cattura. Se manca una mano, la nota scade dopo 150 ms dall’ultimo rilevamento ricevuto. Se il worker non risponde, l’orologio audio impone un limite di sicurezza adattivo fra 150 e 320 ms. Con latenze superiori a questo limite il suono può risultare intermittente.
@@ -56,7 +58,7 @@ Su dispositivi lenti il tempo di visibilità parte dall’arrivo del risultato, 
 Scegli lo strumento sul palco in modalità Suona o usa i tasti **1–5**. Il pinch consiste nell’unire pollice e indice, poi separarli per rilasciare la nota. Tieni la mano rivolta verso la camera.
 
 - **1 · Theremin:** altezza e volume come nella prova sopra. Il glide libero è disponibile solo qui.
-- **2 · Fisarmonica:** scegli una delle otto fasce in altezza con la destra e tieni il pinch. Sposta la sinistra dal centro verso l’esterno e ritorno per il mantice: da ferma il suono sfuma. Con Mantice facile puoi suonare la melodia anche solo con la destra. Alza da uno a quattro dita della sinistra, pollice escluso, per basso e accordo I, IV, V, vi. Modalità mancino inverte i ruoli.
+- **2 · Fisarmonica:** scegli una delle otto fasce in altezza con la destra e tieni il pinch. Sposta la sinistra dal centro verso l’esterno e ritorno per il mantice: da ferma il suono sfuma. Con Mantice facile puoi suonare la melodia anche solo con la destra. Alza da uno a quattro dita della sinistra, pollice escluso, per basso e accordo I, IV, V, vi (i, iv, v, VI in minore naturale). Modalità mancino inverte i ruoli.
 - **3 · Aria-piano:** porta il centro del palmo su un tasto, poi fai il pinch. Una chiusura rapida suona più forte. Il tasto resta agganciato fino al rilascio, anche se sposti la mano. Prova due note contemporaneamente con le due mani.
 - **4 · Chitarra:** seleziona un accordo con l’altezza della sinistra, poi attraversa le corde con la destra in giù o in su. Una pennata più veloce è più forte. In modalità mancino i ruoli si scambiano. Cambia tonalità e prova i giri I–V–vi–IV oppure i–VI–III–VII in minore. Le sei corde sono sintetizzate senza campioni. Tre lezioni guidano dalla pennata al giro pop.
 - **5 · Batteria:** da sinistra a destra, cassa, rullante, charleston e clap. Alza una mano sopra la linea e attraversala verso il basso sul pad scelto. La risalita non suona. La velocità regola l’intensità e le due mani sono indipendenti. Tre lezioni guidano dal primo colpo al ritmo completo.
@@ -123,6 +125,8 @@ Open [localhost:5173](http://localhost:5173/) or the Local URL printed by Vite, 
 5. Over five minutes, repeatedly hide either hand. A short release should start 150 ms after the last sighting, with no stuck notes. Leave the stage and check that the camera turns off.
 6. Note OS, browser, GPU/CPU, FPS and latency. Target: 30 FPS. The ms readout measures frame preparation and inference only, excluding sensor and audio output. The end-to-end target is under 100 ms.
 
+If the GPU sees no hands for 6 seconds, select **Try CPU** below the video to restart tracking only, keeping the loaded track. Append `?cpu` to the URL to start on CPU. Switching tabs stops recording and mutes sound but keeps the session open. Range calibration applies to theremin, accordion and effects. Preview and export preserve camera proportions. See quick help for third-party notices.
+
 If tracking fails, check `public/hand_landmarker.task` and rerun `npm ci` to populate `public/wasm`. Close other camera apps and check both system and site permissions. Check audio output and tab mute settings if silent.
 
 On slow devices the visibility timer starts when a result arrives, not when the frame was captured. A missing hand expires 150 ms after its last received detection. If the worker stalls, an independent audio clock imposes an adaptive 150–320 ms safety limit. Above that latency the sound may be intermittent.
@@ -132,7 +136,7 @@ On slow devices the visibility timer starts when a result arrives, not when the 
 Select an instrument in Perform mode or press **1–5**. For a pinch, touch your thumb and index finger together, then separate them to release. Keep the palm facing the camera.
 
 - **1 · Theremin:** control pitch and volume as above. Only this instrument supports free glide.
-- **2 · Accordion:** move the right hand up or down to choose one of eight note bands, then pinch and hold. Move your left hand toward and away from the center for bellows. The sound fades when still. Easy bellows lets you play melody with just the right hand. Raise one to four left fingers, excluding the thumb, for bass and I, IV, V or vi chords. Left-handed mode swaps roles.
+- **2 · Accordion:** move the right hand up or down to choose one of eight note bands, then pinch and hold. Move your left hand toward and away from the center for bellows. The sound fades when still. Easy bellows lets you play melody with just the right hand. Raise one to four left fingers, excluding the thumb, for bass and I, IV, V or vi chords (i, iv, v, VI in natural minor). Left-handed mode swaps roles.
 - **3 · Air piano:** center your palm on a key, then pinch. A faster pinch sounds louder. The key stays locked until release even when your hand moves sideways. Try two simultaneous notes using both hands.
 - **4 · Air guitar:** choose a chord with left hand height. Sweep your right palm down or up across the strings. Faster strokes are louder. Left-handed mode swaps roles. Choose a key and try I–V–vi–IV or minor i–VI–III–VII. Six strings are synthesized without samples. Three lessons cover strumming through a pop progression.
 - **5 · Air drums:** left to right, kick, snare, hi-hat and clap. Raise your palm above the line and strike down on your chosen pad. The return stroke is silent. Speed controls intensity and both hands work independently. Three lessons cover the first hit through a full groove.

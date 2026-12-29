@@ -58,7 +58,7 @@ Preferenze e lezioni completate vengono ricordate in localStorage se disponibile
 ### Fisarmonica (P1)
 - **Mantice:** mano sinistra che si allontana e si avvicina al centro. La velocità del movimento dà il volume; da ferma, il suono sfuma.
 - **Melodia:** altezza della mano destra su 8 note della scala; pinch per suonare.
-- **Bassi e accordi:** 1-4 dita della sinistra scelgono I, IV, V, vi.
+- **Bassi e accordi:** 1-4 dita della sinistra scelgono I, IV, V, vi oppure i, iv, v, VI in minore naturale.
 - **Modalità facile:** il mantice resta sempre attivo.
 - **Suono:** due oscillatori leggermente scordati, filtro e attacco morbido, senza campioni pesanti.
 
@@ -142,11 +142,12 @@ src/
 
 ## 10. Prestazioni (obiettivi da verificare)
 
-- Camera per il tracking a 640×480, massimo 2 mani.
+- Tracking fino a due mani, 640 px sul lato lungo, proporzioni native anche per gesti, overlay ed export. Calibrazione solo per theremin, fisarmonica ed effetti.
 - Obiettivo tracking 30 FPS. Sotto 20 FPS si riducono i dettagli della grafica. Gli overlay seguono i risultati di tracking, la registrazione punta a 30 FPS.
 - Latenza gesto-suono sotto 100 ms.
 - Primo caricamento sotto 20 MB, senza OpenCV.
-- GPU se disponibile, altrimenti CPU; con FPS bassi si riducono prima gli effetti grafici.
+- GPU con fallback CPU in caso di errore o rendering software noto. Forzatura via `?cpu` oppure pulsante dopo 6 s senza mani su GPU. La guida include gli avvisi di terze parti.
+- Watchdog di 90 s in avvio, poi 15 s, sospeso a scheda nascosta. Il cambio scheda interrompe la registrazione e silenzia senza scaricare il brano.
 
 ## 11. Errori da gestire
 

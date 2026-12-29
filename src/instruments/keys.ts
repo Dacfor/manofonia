@@ -13,6 +13,7 @@ export type Sample = {
   volume?: number
 }
 export const chordNames = ['I', 'IV', 'V', 'vi']
+export const minorChordNames = ['i', 'iv', 'v', 'VI']
 export const nameOf = (midi: number) =>
   notes[midi % 12] + (Math.floor(midi / 12) - 1)
 export function keyboard(mode: Mode, root: number) {
@@ -23,10 +24,11 @@ export function keyboard(mode: Mode, root: number) {
       60 + root + scale[i % scale.length] + 12 * Math.floor(i / scale.length),
   )
 }
-export function chord(root: number, fingers: number) {
+export function chord(root: number, fingers: number, minor = false) {
   if (fingers < 1 || fingers > 4) return []
-  const bass = 36 + root + [0, 5, 7, 9][fingers - 1]
-  return [bass, bass + 12, bass + (fingers === 4 ? 15 : 16), bass + 19]
+  const bass = 36 + root + [0, 5, 7, minor ? 8 : 9][fingers - 1]
+  const smallThird = minor ? fingers !== 4 : fingers === 4
+  return [bass, bass + 12, bass + (smallThird ? 15 : 16), bass + 19]
 }
 export function zone(position: number, previous?: number) {
   const value = 8 * clamp(position)
@@ -35,9 +37,9 @@ export function zone(position: number, previous?: number) {
   return Math.min(7, Math.floor(value))
 }
 
-const dist = (a: Point, b: Point) =>
-  Math.hypot(((a.x - b.x) * 4) / 3, a.y - b.y)
-export function fingers(landmarks: Point[]) {
+export function fingers(landmarks: Point[], aspect = 4 / 3) {
+  const dist = (a: Point, b: Point) =>
+    Math.hypot((a.x - b.x) * aspect, a.y - b.y)
   const size = Math.max(0.001, dist(landmarks[0], landmarks[9]))
   const ratio = dist(landmarks[4], landmarks[8]) / size
   const raised = [8, 12, 16, 20].filter(
@@ -64,6 +66,7 @@ export class Player {
     time: number,
     position: number,
     lock: boolean,
+    aspect = 4 / 3,
   ) {
     if (!palm || !palm.landmarks || palm.landmarks.length !== 21) {
       this.pressed = false
@@ -75,7 +78,7 @@ export class Player {
     if (time <= this.time) return
     const dt = time - this.time
     const fresh = dt >= MAX_HOLD
-    const { ratio, raised } = fingers(palm.landmarks)
+    const { ratio, raised } = fingers(palm.landmarks, aspect)
     const pressed = ratio < (this.pressed && !fresh ? 0.48 : 0.32)
     if (!lock || !pressed || !this.pressed || fresh)
       this.key = zone(position, fresh ? undefined : this.key)
@@ -115,6 +118,8 @@ export class Keys {
     easy: boolean,
     scale: number[],
     root: number,
+    minor = false,
+    aspect = 4 / 3,
   ) {
     const tones: (Tone | undefined)[] = []
     const sample: Sample = { notes: [] }
@@ -122,7 +127,7 @@ export class Keys {
     for (const side of ['Left', 'Right'] as const) {
       const palm = hands[side].at(now)
       const pos = palm ? (piano ? palm.x : height(palm, area)) : 0
-      this.players[side].read(palm, hands[side].lastSeen, pos, piano)
+      this.players[side].read(palm, hands[side].lastSeen, pos, piano, aspect)
     }
     if (piano) {
       for (const [slot, side] of (['Left', 'Right'] as const).entries()) {
@@ -157,7 +162,7 @@ export class Keys {
       }
       if (air > 0.012 && bellows.raised) {
         sample.chord = bellows.raised
-        chord(root, bellows.raised).forEach((midi, i) => {
+        chord(root, bellows.raised, minor).forEach((midi, i) => {
           tones[i + 1] = {
             midi,
             gain: air * (i === 0 ? 0.66 : 0.35),

@@ -31,7 +31,13 @@ export function smooth(
   time: number,
   tau = 0.018,
 ) {
-  param.cancelAndHoldAtTime(time)
+  if (typeof param.cancelAndHoldAtTime === 'function')
+    param.cancelAndHoldAtTime(time)
+  else {
+    const value = param.value
+    param.cancelScheduledValues(time)
+    param.setValueAtTime(value, time)
+  }
   param.setTargetAtTime(target, time, tau)
 }
 

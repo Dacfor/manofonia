@@ -48,22 +48,28 @@ export function drawGuitar(
   active?: number,
   target?: number,
 ) {
-  ctx.clearRect(0, 0, 800, 600)
+  const H = ctx.canvas.height,
+    band = H * 0.18
+  ctx.clearRect(0, 0, 800, H)
   const x = lefty ? 490 : 10
   ctx.save()
   ctx.font = 'bold 24px system-ui'
   for (const [i, c] of chords.entries()) {
-    const y = 84 + 108 * i
+    const y = H * 0.14 + band * i
     ctx.fillStyle =
       i === target ? '#ffd45099' : i === active ? '#56fac786' : '#11282793'
-    ctx.fillRect(x, y, 300, 105)
+    ctx.fillRect(x, y, 300, band - 3)
     ctx.fillStyle = i === target || i === active ? '#07191c' : 'white'
-    ctx.fillText(c.degree + '   ' + c.name, x + (lefty ? 185 : 20), y + 61)
+    ctx.fillText(
+      c.degree + '   ' + c.name,
+      x + (lefty ? 185 : 20),
+      y + band / 2 + 7,
+    )
   }
   const start = lefty ? 20 : 350
   for (let i = 0; i < 6; i++) {
     ctx.fillStyle = i === 2 || i === 3 ? '#ffdc75' : '#fff9'
-    ctx.fillRect(start, 278 + i * 8, 430, 1 + i * 0.5)
+    ctx.fillRect(start, H / 2 - 22 + i * 8, 430, 1 + i * 0.5)
   }
   ctx.restore()
 }

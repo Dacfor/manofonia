@@ -9,6 +9,7 @@ import {
   Keys,
   keyboard,
   chordNames,
+  minorChordNames,
   nameOf,
   type Instrument,
   type Sample,
@@ -46,7 +47,7 @@ import {
   notes,
   type Mode,
 } from './instruments/theremin'
-import { cameraError, openCamera } from './tracking/camera'
+import { cameraError, openCamera, frameSize } from './tracking/camera'
 import type { Reply } from './tracking/hands.worker'
 
 type Key = keyof typeof it
@@ -108,6 +109,20 @@ let notice: Key | undefined,
 let callback = 0,
   watchdog = 0
 let expiry = 0
+let aspect = 4 / 3
+let rearm: (() => void) | undefined
+let forceCpu = new URLSearchParams(location.search).has('cpu')
+const cpu = el('cpu')
+
+function resizeStage() {
+  aspect = frameSize(video.videoWidth, video.videoHeight).aspect
+  video.parentElement!.style.setProperty('--aspect', String(aspect))
+  for (const layer of [keybed, skeleton, overlay])
+    layer.height = Math.round(layer.width / aspect)
+  lastBed = ''
+  visual = new Visuals()
+}
+video.addEventListener('resize', resizeStage)
 
 // Two families of waveforms illustrate the two hand controls.
 for (const sign of [-1, 1]) {
@@ -158,6 +173,9 @@ function labels() {
   key.disabled = lessonLock || (mode.value === 'free' && !hasSong())
   el<HTMLInputElement>('master').disabled = effect
   instrument.disabled = effect
+  const fixed = !effect && (piano || strings || percussion)
+  if (fixed) sample = undefined
+  calibrate.disabled = fixed || !!sample
   mode.disabled = effect || lessonLock || percussion
   lefty.disabled = effect || piano || percussion
   if (percussion && !effect) key.disabled = true
@@ -245,6 +263,8 @@ function stop(error?: Key) {
   finishRecording()
   video.cancelVideoFrameCallback?.(callback)
   clearTimeout(watchdog)
+  rearm = undefined
+  cpu.hidden = true
   worker?.terminate()
   worker = undefined
   closeSong()
@@ -256,7 +276,7 @@ function stop(error?: Key) {
   hands = { Left: new Hand(), Right: new Hand() }
   visual = new Visuals()
   pen?.clearRect(0, 0, overlay.width, overlay.height)
-  handPen?.clearRect(0, 0, 800, 600)
+  handPen?.clearRect(0, 0, skeleton.width, skeleton.height)
   previous = sample = notice = undefined
   muted = calibrate.disabled = start.disabled = camera.disabled = false
   el('welcome').hidden = false
@@ -320,7 +340,7 @@ function render(now: number) {
     )
       visual.draw(pen, style.value as Style, now, hands, voice.spectrum(), lite)
     handPen ??= skeleton.getContext('2d')
-    handPen?.clearRect(0, 0, 800, 600)
+    handPen?.clearRect(0, 0, skeleton.width, skeleton.height)
     if (showHands.checked && handPen) drawHands(handPen, hands, now, handLabels)
   }
 }
@@ -352,7 +372,14 @@ function perform(now: number) {
         ? t.both
         : ''
   if (inEffects()) {
-    const reset = gesturesToTrack(hands, now, area, !!sample, handLabels)
+    const reset = gesturesToTrack(
+      hands,
+      now,
+      area,
+      !!sample,
+      handLabels,
+      aspect,
+    )
     if (!sample)
       el('hint').textContent = reset
         ? t.original
@@ -437,6 +464,8 @@ function perform(now: number) {
       easy.checked,
       keys,
       +key.value,
+      mode.value === 'minor',
+      aspect,
     )
     performanceData = played
     const lead = pitchSide(lefty.checked)
@@ -445,7 +474,11 @@ function perform(now: number) {
       if (!piano && side !== lead) {
         handLabels[side] = [
           t.bellows + '  ' + percent(played.air ?? 0),
-          t.chord + '  ' + (chordNames[player.raised - 1] ?? '·'),
+          t.chord +
+            '  ' +
+            ((mode.value === 'minor' ? minorChordNames : chordNames)[
+              player.raised - 1
+            ] ?? '·'),
         ]
       } else if (player.key !== undefined) {
         handLabels[side] = [
@@ -510,7 +543,7 @@ function perform(now: number) {
 function track() {
   const session = new Worker(
     new URL('./tracking/hands.worker.ts', import.meta.url),
-    { type: 'module' },
+    { type: 'module', name: forceCpu ? 'cpu' : 'auto' },
   )
   worker = session
   let frames = 0,
@@ -519,10 +552,13 @@ function track() {
   const fail = () => {
     if (session === worker) stop('model')
   }
-  const timeout = () => {
+  let ready = false,
+    lastHand = 0
+  const timeout = (rearm = () => {
     clearTimeout(watchdog)
-    watchdog = window.setTimeout(fail, 15000)
-  }
+    if (!document.hidden)
+      watchdog = window.setTimeout(fail, ready ? 15000 : 90000)
+  })
   timeout()
   session.onerror = fail
   // Clear stale overlays and bypass gesture FX even without another frame.
@@ -545,9 +581,13 @@ function track() {
     callback = video.requestVideoFrameCallback(async () => {
       const time = performance.now()
       try {
+        const { resizeWidth, resizeHeight } = frameSize(
+          video.videoWidth,
+          video.videoHeight,
+        )
         const bitmap = await createImageBitmap(video, {
-          resizeWidth: 640,
-          resizeHeight: 480,
+          resizeWidth,
+          resizeHeight,
         })
         if (session !== worker) return bitmap.close()
         session.postMessage({ bitmap, time }, [bitmap])
@@ -559,33 +599,55 @@ function track() {
   session.onmessage = ({ data }: MessageEvent<Reply>) => {
     if (session !== worker) return
     if (data.type === 'error') return fail()
+    if (data.type === 'ready') ready = true
     timeout()
-    const now = performance.now()
-    el('backend').textContent = data.backend
-    if (data.type === 'ready') {
-      el('welcome').hidden = true
-      el('stage').hidden = false
-      el('latency').textContent = el('fps').textContent = '…'
-      since = now
-      cycleAt = now + 12000
-      render(now)
-    } else {
-      acceptFrame(hands, data.palms, data.time, now)
-      const age = now - data.time
-      refreshScene(now)
-      latency += age
-      frames++
-      if (now - since >= 1000) {
-        const fps = Math.round((frames * 1000) / (now - since))
-        el('fps').textContent = fps + ' FPS'
-        el('latency').textContent = Math.round(latency / frames) + ' ms'
-        lite = fps < 20
-        el('slow').hidden = !lite
+    try {
+      const now = performance.now()
+      el('backend').textContent = data.backend
+      if (data.type === 'ready') {
+        resizeStage()
+        lastHand = now
+        el('welcome').hidden = true
+        el('stage').hidden = false
+        el('latency').textContent = el('fps').textContent = '…'
         since = now
-        frames = latency = 0
+        cycleAt = now + 12000
+        render(now)
+      } else {
+        if (data.palms.length) lastHand = now
+        cpu.hidden = data.backend !== 'GPU' || now - lastHand < 6000
+        acceptFrame(hands, data.palms, data.time, now)
+        const age = now - data.time
+        refreshScene(now)
+        latency += age
+        frames++
+        if (now - since >= 1000) {
+          const fps = Math.round((frames * 1000) / (now - since))
+          el('fps').textContent = fps + ' FPS'
+          el('latency').textContent = Math.round(latency / frames) + ' ms'
+          lite = fps < 20
+          el('slow').hidden = !lite
+          since = now
+          frames = latency = 0
+        }
       }
+    } finally {
+      if (worker === session) next()
     }
-    next()
+  }
+}
+
+cpu.onclick = () => {
+  if (!worker || cpu.hidden) return
+  forceCpu = true
+  cpu.hidden = true
+  worker.terminate()
+  video.cancelVideoFrameCallback?.(callback)
+  el('backend').textContent = 'CPU…'
+  try {
+    track()
+  } catch {
+    stop('model')
   }
 }
 
@@ -692,6 +754,7 @@ document.addEventListener('keydown', (e) => {
 })
 window.addEventListener('pagehide', () => stop())
 document.addEventListener('visibilitychange', () => {
+  rearm?.()
   if (document.hidden) finishRecording()
   if (document.hidden && worker && !muted) toggleMute()
 })

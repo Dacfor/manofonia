@@ -31,7 +31,7 @@ export function drawDrums(
   active: Pad[],
   target?: number,
 ) {
-  ctx.clearRect(0, 0, 800, 600)
+  ctx.clearRect(0, 0, 800, ctx.canvas.height)
   ctx.save()
   ctx.textAlign = 'center'
   ctx.font = 'bold 23px system-ui'
@@ -42,12 +42,12 @@ export function drawDrums(
       : target === i
         ? '#ffcf598f'
         : '#10283984'
-    ctx.fillRect(x + 3, drumLine * 600, 194, 150)
+    ctx.fillRect(x + 3, drumLine * ctx.canvas.height, 194, 150)
     ctx.fillStyle = target === i ? '#ffdc75' : '#d5fff7'
-    ctx.fillRect(x + 3, drumLine * 600, 194, 6)
-    ctx.fillText('↓', x + 100, drumLine * 600 - 20)
+    ctx.fillRect(x + 3, drumLine * ctx.canvas.height, 194, 6)
+    ctx.fillText('↓', x + 100, drumLine * ctx.canvas.height - 20)
     ctx.fillStyle = active.includes(pad) ? '#0c222a' : 'white'
-    ctx.fillText(t[pad], x + 100, drumLine * 600 + 90, 180)
+    ctx.fillText(t[pad], x + 100, drumLine * ctx.canvas.height + 90, 180)
   })
   ctx.restore()
 }

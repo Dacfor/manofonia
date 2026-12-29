@@ -28,9 +28,10 @@ export const dry = (): Values => ({
   stutter: 0,
 })
 
-const dist = (a: Point, b: Point) =>
-  Math.hypot(((a.x - b.x) * 4) / 3, a.y - b.y)
-export function openness(points: Point[], center: Point) {
+const metric = (aspect: number) => (a: Point, b: Point) =>
+  Math.hypot((a.x - b.x) * aspect, a.y - b.y)
+export function openness(points: Point[], center: Point, aspect = 4 / 3) {
+  const dist = metric(aspect)
   const size = dist(points[0], points[9])
   if (size < 0.001) return 0
   const spread =
@@ -53,7 +54,9 @@ export class Controls {
     right: Signal | undefined,
     time: number,
     area: { top: number; bottom: number },
+    aspect = 4 / 3,
   ) {
+    const dist = metric(aspect)
     this.lf = !!left && fist(left.open, this.lf)
     this.rf = !!right && fist(right.open, this.rf)
     if (left && right && left.open > 0.72 && right.open > 0.72) {

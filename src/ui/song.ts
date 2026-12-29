@@ -190,12 +190,14 @@ export function gesturesToTrack(
   area: { top: number; bottom: number },
   calibrating: boolean,
   labels: Labels,
+  aspect: number,
 ) {
   const signals = controls.read(
     hands.Left.at(now),
     hands.Right.at(now),
     now,
     area,
+    aspect,
   )
   const fx = dry()
   if (!calibrating && !controls.reset) {

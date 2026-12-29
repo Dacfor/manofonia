@@ -54,8 +54,7 @@ export class Voice {
     const now = this.context.currentTime
     this.oscillator.frequency.setTargetAtTime(hz, now, 0.012)
     const param = this.gain.gain
-    param.cancelAndHoldAtTime(now)
-    param.setTargetAtTime(0.22 * level, now, 0.01)
+    smooth(param, 0.22 * level, now, 0.01)
     // Audio-clock watchdog also runs when rendering or inference stalls.
     param.setTargetAtTime(0, now + remainingMs / 1000, 0.005)
   }
@@ -63,8 +62,7 @@ export class Voice {
     this.strings.stop()
     this.ensemble?.play([], 0)
     const now = this.context.currentTime
-    this.gain.gain.cancelAndHoldAtTime(now)
-    this.gain.gain.setTargetAtTime(0, now, 0.005)
+    smooth(this.gain.gain, 0, now, 0.005)
   }
   close() {
     this.ensemble?.stop()

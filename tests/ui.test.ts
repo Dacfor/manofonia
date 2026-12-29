@@ -30,13 +30,30 @@ it('renders both languages, permission errors, stage and keyboard mute', async (
   video.requestVideoFrameCallback = vi.fn(() => 1)
   video.play = vi.fn(async () => {})
   let ready: () => void
+  let emptyFrame: () => void
+  const names: string[] = []
   vi.stubGlobal(
     'Worker',
     class {
       onmessage!: (e: unknown) => void
-      constructor() {
+      constructor(_url: URL, opts: WorkerOptions) {
+        names.push(opts.name!)
+        emptyFrame = () =>
+          this.onmessage({
+            data: {
+              type: 'frame',
+              backend: 'GPU',
+              palms: [],
+              time: performance.now(),
+            },
+          })
         ready = () =>
-          this.onmessage({ data: { type: 'ready', backend: 'CPU' } })
+          this.onmessage({
+            data: {
+              type: 'ready',
+              backend: opts.name === 'cpu' ? 'CPU' : 'GPU',
+            },
+          })
       }
       terminate() {}
     },
@@ -88,6 +105,7 @@ it('renders both languages, permission errors, stage and keyboard mute', async (
   expect(get('style').value).toBe('sparks')
   document.dispatchEvent(new KeyboardEvent('keydown', { key: '2' }))
   expect(get('instrument').value).toBe('accordion')
+  expect(get('calibrate').disabled).toBe(false)
   expect(get('easyWrap').hidden).toBe(false)
   expect(get('lesson').options).toHaveLength(3)
   get('practice').click()
@@ -100,6 +118,7 @@ it('renders both languages, permission errors, stage and keyboard mute', async (
   document.dispatchEvent(new KeyboardEvent('keydown', { key: '3' }))
   expect(get('task').hidden).toBe(true)
   expect(get('instrument').value).toBe('piano')
+  expect(get('calibrate').disabled).toBe(true)
   expect(get('mode').disabled).toBe(false)
   expect(get('easyWrap').hidden).toBe(true)
   change('language', 'en')
@@ -107,12 +126,14 @@ it('renders both languages, permission errors, stage and keyboard mute', async (
   expect(get('instrument').value).toBe('theremin')
   document.dispatchEvent(new KeyboardEvent('keydown', { key: '4' }))
   expect(get('instrument').value).toBe('guitar')
+  expect(get('calibrate').disabled).toBe(true)
   expect(get('lesson').options).toHaveLength(3)
   change('master', '27')
   get('savePreset').click()
   expect(get('presetStatus').textContent).toBe(en.saved)
   document.dispatchEvent(new KeyboardEvent('keydown', { key: '5' }))
   expect(get('instrument').value).toBe('drums')
+  expect(get('calibrate').disabled).toBe(true)
   expect(get('lesson').options).toHaveLength(3)
   expect(get('key').disabled).toBe(true)
   change('master', '78')
@@ -140,4 +161,32 @@ it('renders both languages, permission errors, stage and keyboard mute', async (
   get('stop').click()
   expect(track.stop).toHaveBeenCalled()
   expect(get('welcome').hidden).toBe(false)
+  change('instrument', 'theremin')
+  Object.defineProperty(document, 'hidden', {
+    value: false,
+    configurable: true,
+  })
+  vi.useFakeTimers()
+  get('start').click()
+  await vi.advanceTimersByTimeAsync(61000)
+  expect(get('status').textContent).toBe(en.loading)
+  ready!()
+  vi.advanceTimersByTime(6100)
+  emptyFrame!()
+  expect(get('cpu').hidden).toBe(false)
+  get('cpu').click()
+  expect(names.at(-1)).toBe('cpu')
+  ready!()
+  expect(get('backend').textContent).toBe('CPU')
+  Object.defineProperty(document, 'hidden', { value: true })
+  document.dispatchEvent(new Event('visibilitychange'))
+  vi.advanceTimersByTime(100000)
+  expect(get('stage').hidden).toBe(false)
+  Object.defineProperty(document, 'hidden', { value: false })
+  document.dispatchEvent(new Event('visibilitychange'))
+  vi.advanceTimersByTime(14999)
+  expect(get('stage').hidden).toBe(false)
+  vi.advanceTimersByTime(1)
+  expect(get('status').textContent).toBe(en.model)
+  vi.useRealTimers()
 })

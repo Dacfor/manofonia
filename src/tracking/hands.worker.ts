@@ -47,7 +47,17 @@ async function init() {
   if (!response.ok) throw Error()
   model = await response.arrayBuffer()
   try {
-    if (!new OffscreenCanvas(1, 1).getContext('webgl2')) throw Error()
+    if (self.name === 'cpu') throw Error()
+    const gl = new OffscreenCanvas(1, 1).getContext('webgl2')
+    if (!gl) throw Error()
+    const debug = gl.getExtension?.('WEBGL_debug_renderer_info')
+    if (
+      debug &&
+      /swiftshader|llvmpipe|\bwarp\b|basic render/i.test(
+        gl.getParameter(debug.UNMASKED_RENDERER_WEBGL),
+      )
+    )
+      throw Error()
     await create('GPU')
   } catch {
     await create('CPU')
@@ -76,7 +86,11 @@ self.onmessage = async ({
     const palms = result.landmarks.map((points, i) => {
       const palm = mirrorPalm(points, result.handedness[i][0].categoryName)
       palm.landmarks = mirrorJoints(points)
-      palm.open = openness(points, { x: 1 - palm.x, y: palm.y })
+      palm.open = openness(
+        points,
+        { x: 1 - palm.x, y: palm.y },
+        bitmap.width / bitmap.height,
+      )
       return palm
     })
     send({ type: 'frame', time, palms, backend })

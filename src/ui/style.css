@@ -344,8 +344,8 @@ summary {
   }
 }
 .screen {
-  aspect-ratio: 4/3;
-  max-height: 76vh;
+  aspect-ratio: var(--aspect, 1.333333);
+  width: min(100%, calc(76vh * var(--aspect, 1.333333)));
   margin: auto;
   max-width: 100%;
 }
@@ -354,7 +354,7 @@ video {
   width: 100%;
   transform: scaleX(-1);
   display: block;
-  object-fit: fill;
+  object-fit: contain;
   opacity: 0.8;
 }
 .screen .legend {

@@ -57,8 +57,8 @@ export class Visuals {
           for (const tip of lite ? [4, 8, 12] : [4, 8, 12, 16, 20]) {
             const a = history[i - 1].points[tip],
               b = history[i].points[tip]
-            ctx.moveTo(a.x * 800, a.y * 600)
-            ctx.lineTo(b.x * 800, b.y * 600)
+            ctx.moveTo(a.x * 800, a.y * ctx.canvas.height)
+            ctx.lineTo(b.x * 800, b.y * ctx.canvas.height)
           }
           ctx.globalAlpha = 0.12 + (0.8 * i) / history.length
           ctx.lineWidth = 1 + ((3 + energy * 7) * i) / history.length
@@ -67,7 +67,7 @@ export class Visuals {
       }
       if (!hand) continue
       const x = hand.x * 800,
-        y = hand.y * 600
+        y = hand.y * ctx.canvas.height
       if (style === 'sparks') {
         for (let n = 0; n < (lite ? 2 : 5); n++) {
           const p =
@@ -75,7 +75,7 @@ export class Visuals {
           const speed = 0.08 + energy * 0.28
           this.sparks.push({
             x: p.x * 800,
-            y: p.y * 600,
+            y: p.y * ctx.canvas.height,
             vx: (Math.random() - 0.5) * speed,
             vy: -Math.random() * speed,
             born: now,

@@ -46,10 +46,9 @@ export function exportLabel(
   const y = Math.max(68, Math.min(box.height - h - 18, vertical))
   return { x, y, w, h }
 }
-// Live view uses 800×600; export uses native pixels regardless of fit/crop.
-const W = 800,
-  H = 600
-export function placeLabel(p: Point, west: boolean, lines: number) {
+// Live view is 800 units wide. Export uses the camera rectangle in native pixels.
+const W = 800
+export function placeLabel(p: Point, west: boolean, lines: number, H = 600) {
   const w = 248,
     h = lines * 25 + 16
   const x = Math.max(
@@ -67,6 +66,8 @@ function skeleton(
   joints: Point[],
   color: string,
   large: boolean,
+  W: number,
+  H: number,
 ) {
   ctx.lineJoin = 'round'
   ctx.lineCap = 'round'
@@ -103,16 +104,16 @@ export function drawHands(
   const left = hands.Left.at(now),
     right = hands.Right.at(now)
   const first = left && right && left.x > right.x ? 'Right' : 'Left'
+  const H = box?.h ?? ctx.canvas.height
   ctx.save()
   ctx.save()
   if (box) {
     ctx.translate(box.x, box.y)
-    ctx.scale(box.w / W, box.h / H)
   }
   for (const side of sides) {
     const joints = hands[side].at(now)?.landmarks
     if (joints?.length === 21)
-      skeleton(ctx, joints, colors[side], !!box && box.w / W < 1.65)
+      skeleton(ctx, joints, colors[side], !!box, box?.w ?? W, H)
   }
   ctx.restore()
   ctx.font = box
@@ -124,7 +125,7 @@ export function drawHands(
     if (!p || !lines.length) continue
     const { x, y, w, h } = box
       ? exportLabel(p, side === first, lines.length, box)
-      : placeLabel(p, side === first, lines.length)
+      : placeLabel(p, side === first, lines.length, H)
     ctx.beginPath()
     ctx.strokeStyle = colors[side]
     ctx.lineWidth = box ? 5 : 2

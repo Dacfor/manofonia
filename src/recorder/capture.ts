@@ -66,16 +66,14 @@ export function capture(
 ) {
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d', { alpha: false })!
-  const box = layout(
-    options.portrait,
-    video.videoWidth,
-    video.videoHeight,
-    options.fill,
-  )
-  const { width, height, w, h, x, y } = box
+  const currentLayout = () =>
+    layout(options.portrait, video.videoWidth, video.videoHeight, options.fill)
+  const { width, height } = currentLayout()
   canvas.width = width
   canvas.height = height
   function draw() {
+    const box = currentLayout()
+    const { w, h, x, y } = box
     ctx.fillStyle = '#112827'
     ctx.fillRect(0, 0, width, height)
     if (!options.hideCamera) {
