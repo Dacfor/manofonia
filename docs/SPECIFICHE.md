@@ -1,6 +1,6 @@
 # Manofonia: specifiche complete
 
-Versione 1.1 · 29 dicembre 2026 · Scadenza: **2 gennaio 2027** · Sviluppatore: una persona
+Versione 1.2 · 29 dicembre 2026 · Scadenza: **2 gennaio 2027** · Sviluppatore: una persona
 
 ## 1. Obiettivo
 
@@ -8,17 +8,19 @@ Web app leggera in cui si suona con le mani davanti alla webcam, si modificano c
 
 - Windows e Linux, nel browser (Chrome, Edge, Chromium). Firefox da provare.
 - Interfaccia in italiano e inglese fin dalla prima versione, con selettore lingua (predefinita quella del browser) e testi, lezioni incluse, in file separati.
-- Tutto in locale: nessun server, nessun account, nessun video caricato online.
-- Fuori ambito: FL Studio e MIDI, plugin VST, app desktop, Apple Watch, telefoni.
+- Elaborazione locale: un server Vite serve i file statici in sviluppo. Nessun backend applicativo, account nell’app, caricamento di video o microfono.
+- Prova sperimentale sul telefono via HTTPS in rete privata con `npm run dev:phone`. Non è un’app mobile nativa. Istruzioni nel [README](../README.md).
+- Fuori ambito: FL Studio e MIDI, plugin VST, app desktop, Apple Watch.
 
 ## 2. Priorità
 
 | Livello | Contenuto |
 |---|---|
-| **P0, indispensabile** | Tracking, theremin, brano con effetti a gesti, registrazione, pubblicazione |
-| **P1, per il 2 gennaio** | Fisarmonica, aria-piano, mini lezioni, scie e particelle |
-| **P2, se avanza tempo** | Batteria in aria, sfondo sostituito, effetti con OpenCV, preset JSON, uso offline |
-| **Dopo** | Arpa o chitarra, accordi avanzati, export MIDI, uscita verso DAW, Apple Watch |
+| **P0 implementato** | Tracking, theremin, brano con effetti a gesti, registrazione |
+| **P1 implementato** | Fisarmonica, aria-piano, mini lezioni, scie e particelle |
+| **Estensioni implementate** | Chitarra, batteria, quattro stili, preset locali, guida rapida e prove HTTPS |
+| **Non attivo** | Pubblicazione Pages; solo configurazione per eventuale avvio manuale |
+| **Futuro** | Arpa, accordi avanzati, sfondo sostituito, effetti OpenCV, import/export preset JSON, PWA offline, MIDI e DAW |
 
 ## 3. Schermate
 
@@ -27,7 +29,9 @@ Web app leggera in cui si suona con le mani davanti alla webcam, si modificano c
 3. **Il mio brano:** caricamento, forma d'onda semplice, tonalità, BPM, assegnazione degli effetti.
 4. **Impara:** elenco delle lezioni per strumento e avanzamento.
 
-Tasti rapidi: Spazio play/stop, R registra, M silenzia, 1-3 cambia strumento.
+Tasti rapidi: Spazio play/stop brano, R registra/termina, M silenzia, 1–5 cambia strumento in Suona, V cambia stile, ? apre la guida, Esc la chiude.
+
+Preferenze e lezioni completate vengono ricordate in localStorage se disponibile. Tre slot richiamano configurazioni di strumenti, grafica, registrazione ed effetti. Sono esclusi file, fotogrammi e identificativi dei dispositivi. URL diversi (anche porta o protocollo) hanno archivi separati.
 
 ## 4. Gesti comuni
 
@@ -37,12 +41,13 @@ Tasti rapidi: Spazio play/stop, R registra, M silenzia, 1-3 cambia strumento.
 | Pinch | Distanza pollice-indice divisa per la grandezza della mano | Suona, seleziona |
 | Apertura | Distanza media delle dita dal palmo | Filtro, espressione |
 | Dita alzate | Conteggio | Accordo, registro |
-| Distanza tra le mani | Tra i due palmi | Mantice, ampiezza |
+| Distanza tra le mani | Tra i due palmi | Delay |
+| Attraversamento verticale | Velocità, direzione e isteresi rispetto a una linea | Pennate o colpi |
 
 - Filtro One Euro contro il tremolio; soglie con isteresi.
 - Calibrazione di 5 secondi per l'area di gioco.
 - Correzione destra/sinistra con video specchiato e opzione per mancini.
-- Mano assente per oltre 150 ms: le note collegate si chiudono.
+- Per le note sostenute, una mano assente scade 150 ms dopo l’ultimo risultato positivo ricevuto. In attesa del worker la scadenza di sicurezza varia da 150 a 320 ms, con rilascio programmato anche sul clock audio. Pennate e percussioni hanno inviluppi a decadimento naturale.
 
 ## 5. Strumenti
 
@@ -60,8 +65,12 @@ Tasti rapidi: Spazio play/stop, R registra, M silenzia, 1-3 cambia strumento.
 ### Aria-piano (P1)
 - 8 tasti grandi della scala scelta; il pinch suona, la velocità di chiusura dà l'intensità.
 
-### Batteria (P2)
-- 4 zone (cassa, rullante, charleston, clap); colpo dall'alto verso il basso.
+### Chitarra (4)
+- La sinistra sceglie con l’altezza una delle quattro fasce d’accordo. La destra attraversa le corde nei due sensi con intensità proporzionale alla velocità. I ruoli si scambiano nella modalità mancino.
+- Sei corde sintetizzate con Karplus–Strong, senza campioni esterni. Giri trasponibili I–V–vi–IV maggiore e i–VI–III–VII minore.
+
+### Batteria (5)
+- Quattro zone da sinistra: cassa, rullante, charleston, clap. Ogni mano colpisce verso il basso, la velocità dà l’intensità, la risalita è silenziosa. Oscillatori e rumore filtrato, senza campioni esterni.
 
 ## 6. Il mio brano: effetti con i gesti
 
@@ -84,24 +93,26 @@ Due modalità: **Suona** (strumento sopra il brano, brano invariato) e **Effetti
 
 ## 7. Mini lezioni
 
-Ogni lezione dura 1-3 minuti: istruzione breve, sagoma del gesto, prova con bersaglio, conferma automatica.
+18 lezioni di durata variabile secondo il ritmo di chi suona: istruzione breve, sagoma del gesto, prova con bersaglio e conferma automatica. Per strumenti sostenuti serve mantenere il bersaglio; per chitarra e batteria conta il singolo colpo corretto.
 
 | Corso | Lezione 1 | Lezione 2 | Lezione 3 |
 |---|---|---|---|
 | Theremin | Nota e volume | Fermarsi sulle note | Una melodia breve |
 | Fisarmonica | Muovere il mantice | Suonare 5 note | Melodia con accordi |
 | Aria-piano | Il pinch | Scala | Una melodia breve |
+| Chitarra | La pennata | Due accordi | Giro pop |
+| Batteria | Il primo colpo | Cassa e rullante | Ritmo completo |
 | Effetti | Filtro | Riverbero e delay | Un passaggio sul tuo brano |
 
 Le lezioni sono descritte in file JSON. Si usano melodie di pubblico dominio o originali.
 
 ## 8. Visual e registrazione
 
-- Scie sulle dita e particelle che reagiscono a note e volume del brano.
-- Temi di colore per strumento; opzione "solo effetti" senza video della persona.
-- Registrazione di video più audio finale, 9:16 o 16:9, con conto alla rovescia.
+- Overlay attivo di default: 21 articolazioni, valori e nomi degli effetti. Scie, particelle, anello audio e neon reagiscono a mani e mix finale; rotazione automatica opzionale ogni 12 secondi.
+- Colori delle mani e opzione "Solo gesti" per registrare su sfondo scuro senza immagine della webcam.
+- Registrazione con audio finale in 9:16 (720×1280) o 16:9 (1280×720), conto alla rovescia di tre secondi. Inquadratura intera predefinita o ritaglio centrale opzionale del file. Etichette a 32 px.
 - Si salva in MP4 se il browser lo consente, altrimenti in WebM.
-- Zone di gioco e menu hanno un'opzione per non comparire nel video.
+- I menu non sono mai inclusi. Le guide sono opzionali. La registrazione si ferma cambiando scheda.
 
 ## 9. Tecnologia
 
@@ -109,11 +120,11 @@ Le lezioni sono descritte in file JSON. Si usano melodie di pubblico dominio o o
 |---|---|
 | Base | TypeScript + Vite, interfaccia in HTML e CSS senza framework pesanti |
 | Mani | [MediaPipe Hand Landmarker](https://developers.google.com/mediapipe/) in un Web Worker |
-| Audio | Web Audio API e Tone.js |
+| Audio | Web Audio API, senza Tone.js |
 | Grafica | Canvas 2D; WebGL solo dove serve |
-| OpenCV.js | Facoltativo, caricato solo per effetti di movimento (optical flow) o contorni |
-| Test | Vitest per gesti e logica musicale; dati di mani registrati per le prove |
-| Pubblicazione | GitHub Pages |
+| OpenCV.js | Non incluso |
+| Test | Vitest, jsdom, dati sintetici e simulazioni; prove reali separate |
+| Distribuzione | Repository privato, nessuna pubblicazione automatica |
 
 **Perché OpenCV è facoltativo:** MediaPipe copre già le mani, e OpenCV.js è pesante. Una [compilazione ridotta a pochi moduli pesa circa 4,2 MB di WASM](https://dev.to/loklok5/how-we-built-a-100-client-side-photo-merger-heic-decoder-panorama-stitcher-with-canvas-and-20ig), le [build complete superano 10 MB](https://github.com/haoking/opencvjs/blob/master/CHANGELOG.md).
 
@@ -121,7 +132,7 @@ Le lezioni sono descritte in file JSON. Si usano melodie di pubblico dominio o o
 src/
   tracking/      camera e worker
   gestures/      segnali e filtri
-  instruments/   theremin, fisarmonica, piano
+  instruments/   theremin, fisarmonica, piano, chitarra e batteria
   audio/         synth, brano, effetti
   lessons/       motore e file JSON
   visuals/       effetti grafici
@@ -132,7 +143,7 @@ src/
 ## 10. Prestazioni (obiettivi da verificare)
 
 - Camera per il tracking a 640×480, massimo 2 mani.
-- Tracking a 30 FPS (20 in modalità leggera); grafica a 60 o 30 FPS.
+- Obiettivo tracking 30 FPS. Sotto 20 FPS si riducono i dettagli della grafica. Gli overlay seguono i risultati di tracking, la registrazione punta a 30 FPS.
 - Latenza gesto-suono sotto 100 ms.
 - Primo caricamento sotto 20 MB, senza OpenCV.
 - GPU se disponibile, altrimenti CPU; con FPS bassi si riducono prima gli effetti grafici.
@@ -141,17 +152,19 @@ src/
 
 Camera negata o occupata, nessuna camera, file audio non leggibile, modello non scaricato, registrazione non supportata, FPS troppo bassi: per ciascuno un messaggio chiaro e cosa fare.
 
-## 12. Piano
+## 12. Piano originale e verifiche
+
+Il piano seguente è storico, non una conferma dei collaudi. Per le funzionalità implementate vedere la sezione 2. La pubblicazione è sospesa.
 
 | Giorno | Lavoro | Controllo |
 |---|---|---|
 | Mar 29 | Base, camera, tracking, theremin | La nota segue la mano |
 | Mer 30 | Brano ed effetti a gesti | Il filtro si controlla sul proprio brano |
 | Gio 31 | Registrazione, fisarmonica, aria-piano | Video scaricato con audio |
-| Ven 1 | Lezioni, visual, pubblicazione | Il link pubblico funziona |
+| Ven 1 | Lezioni, visual, predisposizione Pages | Controllo della build locale |
 | Sab 2 | Solo correzioni, README, video demo | Prova su Windows e Linux |
 
-Se si resta indietro si taglia in quest'ordine: P2, aria-piano, lezioni 2 e 3.
+Verifica automatica: `npm ci`, `npm test`, `npm run build`. La build controlla anche i tipi dei test e della configurazione Vite. La CI esegue i controlli ad ogni push e pull request verso main.
 
 ## 13. Criteri di accettazione
 
@@ -163,7 +176,8 @@ Se si resta indietro si taglia in quest'ordine: P2, aria-piano, lezioni 2 e 3.
 
 ## 14. Pubblicazione
 
-- README con GIF, istruzioni, licenza MIT e crediti.
+- README bilingue, [licenza MIT del codice originale](../LICENSE) e [avvisi MediaPipe](../public/THIRD_PARTY_NOTICES.txt). Conservare gli avvisi e controllare i termini prima di distribuire.
+- Il workflow Pages è solo manuale, vincolato a main e con conferma esplicita. Non abilita il servizio. Il repository rimane privato e non è richiesta alcuna pubblicazione.
 - [AirKeys](https://github.com/theFinex/airkeys) e [Handel](https://github.com/chris-wozniczek/handel) sono MIT: se si riusa codice, si conserva il loro avviso.
 - Nessun brano personale nel repo.
 - Per i video social, controllare i diritti sui brani sotto contratto con etichette.

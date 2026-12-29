@@ -4,6 +4,33 @@ import { fretAt, harmony, Guitar } from '../src/instruments/guitar'
 import { Hand } from '../src/gestures/hands'
 import { Drums, padAt } from '../src/instruments/drums'
 
+it('never strums from reacquiring the chord hand after it disappeared', () => {
+  const hands = { Left: new Hand(), Right: new Hand() },
+    g = new Guitar()
+  hands.Left.update({ x: 0.2, y: 0.2 }, 0)
+  hands.Right.update({ x: 0.7, y: 0.25 }, 0)
+  g.play(hands, 0, false)
+  hands.Right.update({ x: 0.7, y: 0.8 }, 160)
+  expect(g.play(hands, 160, false).stroke).toBeUndefined()
+  expect(g.fret).toBeUndefined()
+  hands.Left.update({ x: 0.2, y: 0.8 }, 175)
+  expect(g.play(hands, 175, false).stroke).toBeUndefined()
+  expect(g.fret).toBe(3)
+  hands.Right.update({ x: 0.7, y: 0.1 }, 265)
+  expect(g.play(hands, 265, false).stroke?.direction).toBe(-1)
+})
+
+it('does not replay a stale drum hit when another hand is tracked', () => {
+  const kit = new Drums(),
+    hand = new Hand()
+  hand.update({ x: 0.45, y: 0.21 }, 20)
+  kit.play(hand, 'Left', 20)
+  hand.update({ x: 0.45, y: 0.9 }, 145)
+  expect(kit.play(hand, 'Left', 145)?.pad).toBe('snare')
+  for (const time of [170, 195, 250, 275, 305])
+    expect(kit.play(hand, 'Left', time)).toBeUndefined()
+})
+
 it('uses all four zones, clamps boundaries and ignores the upstroke', () => {
   expect([-0.01, 0.25, 0.5, 0.75, 1.1].map(padAt)).toEqual([
     'kick',

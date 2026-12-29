@@ -2,7 +2,7 @@
 
 ## Italiano
 
-Theremin, fisarmonica, aria-piano, effetti a gesti e registrazione in locale. Nessun account nell’app, nessun upload, nessun microfono. Il progetto è privato: per clonarlo occorre accesso al repository. Se hai già i file, apri un terminale nella cartella con `package.json` e salta le prime due righe.
+Cinque strumenti (theremin, fisarmonica, aria-piano, chitarra, batteria), 18 lezioni, effetti a gesti e registrazione in locale. Nessun account nell’app, nessun upload, nessun microfono. Il progetto è privato: per clonarlo occorre accesso al repository. Se hai già i file, apri un terminale nella cartella con `package.json` e salta le prime due righe.
 
 ### Avvio
 
@@ -30,7 +30,9 @@ Apri [localhost:5173](http://localhost:5173/) o l’indirizzo Local indicato da 
 
 ### Prova dal telefono
 
-Computer e telefono sulla stessa rete Wi-Fi: esegui `npm run dev:phone`, consenti l’accesso alla rete privata se Windows lo chiede e apri sul telefono l’indirizzo `https://…:5173` indicato come Network. Il certificato è autofirmato: accetta l’avviso solo per questo indirizzo del tuo computer. Ferma il server con Ctrl+C a fine prova.
+1. Usa una rete Wi-Fi privata condivisa. Ferma il normale server HTTP con Ctrl+C. Se hai già il repository, esegui `git pull --ff-only` e `npm ci`. Avvia `npm run dev:phone` dal Prompt dei comandi Windows o dal terminale Linux. In PowerShell, se necessario, usa `npm.cmd run dev:phone`.
+2. Concedi a Node accesso solo sulla rete privata. Copia sul telefono **l’intero indirizzo che compare dopo TELEFONO / PHONE**, incluso `https://` e la porta effettiva. Se ne vedi più di uno scegli l’IPv4 del Wi-Fi del PC (su Windows: `ipconfig`). Non usare localhost, HTTP, l’indirizzo della VPN o un link salvato in precedenza.
+3. Se vedi solo HTTP, non cambiare semplicemente il prefisso. Verifica di aver aggiornato il repository e di aver avviato proprio `dev:phone`, non `dev`. Il certificato è autofirmato: verifica l’indirizzo del tuo PC prima di confermare. Se il browser o il sistema non lo consente, prova sul PC. Non disabilitare il firewall. Arresta il server con Ctrl+C.
 
 ### Prova con webcam e altoparlanti
 
@@ -47,14 +49,13 @@ Su dispositivi lenti il tempo di visibilità parte dall’arrivo del risultato, 
 
 ### Strumenti e lezioni
 
-**5 · Batteria:** da sinistra a destra, cassa, rullante, charleston e clap. Alza una mano sopra la linea e attraversala verso il basso sul pad scelto. La risalita non suona. La velocità regola l’intensità e le due mani sono indipendenti. Tre lezioni guidano dal primo colpo al ritmo completo.
-
-Scegli lo strumento sul palco in modalità Suona o usa i tasti **1**, **2**, **3**. Il pinch consiste nell’unire pollice e indice, poi separarli per rilasciare la nota. Tieni la mano rivolta verso la camera.
+Scegli lo strumento sul palco in modalità Suona o usa i tasti **1–5**. Il pinch consiste nell’unire pollice e indice, poi separarli per rilasciare la nota. Tieni la mano rivolta verso la camera.
 
 - **1 · Theremin:** altezza e volume come nella prova sopra. Il glide libero è disponibile solo qui.
 - **2 · Fisarmonica:** scegli una delle otto fasce in altezza con la destra e tieni il pinch. Sposta la sinistra dal centro verso l’esterno e ritorno per il mantice: da ferma il suono sfuma. Con Mantice facile puoi suonare la melodia anche solo con la destra. Alza da uno a quattro dita della sinistra, pollice escluso, per basso e accordo I, IV, V, vi. Modalità mancino inverte i ruoli.
 - **3 · Aria-piano:** porta il centro del palmo su un tasto, poi fai il pinch. Una chiusura rapida suona più forte. Il tasto resta agganciato fino al rilascio, anche se sposti la mano. Prova due note contemporaneamente con le due mani.
 - **4 · Chitarra:** seleziona un accordo con l’altezza della sinistra, poi attraversa le corde con la destra in giù o in su. Una pennata più veloce è più forte. In modalità mancino i ruoli si scambiano. Cambia tonalità e prova i giri I–V–vi–IV oppure i–VI–III–VII in minore. Le sei corde sono sintetizzate senza campioni. Tre lezioni guidano dalla pennata al giro pop.
+- **5 · Batteria:** da sinistra a destra, cassa, rullante, charleston e clap. Alza una mano sopra la linea e attraversala verso il basso sul pad scelto. La risalita non suona. La velocità regola l’intensità e le due mani sono indipendenti. Tre lezioni guidano dal primo colpo al ritmo completo.
 
 Apri **Impara** per tre lezioni per ogni strumento e tre in modalità Effetti. Seleziona una lezione e premi Inizia lezione. Segui la sagoma e mantieni il bersaglio finché avanza la barra; ripeti le sequenze fino alla conferma automatica. Le lezioni completate vengono ricordate in questo browser, se consentito. Le lezioni impostano temporaneamente Do maggiore o le assegnazioni predefinite degli effetti. Per queste ultime carica e riproduci un brano, preferibilmente con Ripeti attivo. Alla fine esci dalla lezione per recuperare le tue impostazioni.
 
@@ -86,7 +87,7 @@ Le etichette vengono disegnate a 32 px nel file, senza rimpicciolirle con la web
 
 ## English
 
-Local theremin, accordion, air piano, gesture effects and video recording. No app account, uploads or microphone. Cloning requires access to the private repository. If you have the files already, open a terminal beside `package.json` and skip the first two lines.
+Five local instruments (theremin, accordion, air piano, guitar, drums), 18 lessons, gesture effects and video recording. No app account, uploads or microphone. Cloning requires access to the private repository. If you have the files already, open a terminal beside `package.json` and skip the first two lines.
 
 ### Start
 
@@ -105,7 +106,9 @@ Open [localhost:5173](http://localhost:5173/) or the Local URL printed by Vite, 
 
 ### Testing on a phone
 
-With computer and phone on the same Wi-Fi, run `npm run dev:phone`, allow private network access if Windows asks, and open the `https://…:5173` Network address on the phone. The certificate is self-signed: accept the warning only for your own computer. Stop the server with Ctrl+C when done.
+1. Use the same trusted private Wi-Fi. Stop the normal HTTP server with Ctrl+C. For an existing checkout run `git pull --ff-only` and `npm ci`. Start `npm run dev:phone` from Windows Command Prompt or a Linux terminal. In PowerShell use `npm.cmd run dev:phone` if necessary.
+2. Allow Node only on private networks. On your phone copy the **complete TELEFONO / PHONE URL** including `https://` and the actual port. If several appear, match the PC’s Wi-Fi IPv4 address (on Windows run `ipconfig`). Do not use localhost, HTTP, VPN addresses or an old bookmark.
+3. If you only see HTTP, do not simply change the prefix. Check that the checkout is current and that you started `dev:phone`, not `dev`. The certificate is self-signed: verify your own PC address first. If the browser blocks it, use the desktop version. Do not disable the firewall. Stop with Ctrl+C.
 
 ### Check with a real camera and speakers
 
@@ -122,14 +125,13 @@ On slow devices the visibility timer starts when a result arrives, not when the 
 
 ### Instruments and lessons
 
-**5 · Air drums:** left to right, kick, snare, hi-hat and clap. Raise your palm above the line and strike down on your chosen pad. The return stroke is silent. Speed controls intensity and both hands work independently. Three lessons cover the first hit through a full groove.
-
-Select an instrument in Perform mode or press **1**, **2**, **3**. For a pinch, touch your thumb and index finger together, then separate them to release. Keep the palm facing the camera.
+Select an instrument in Perform mode or press **1–5**. For a pinch, touch your thumb and index finger together, then separate them to release. Keep the palm facing the camera.
 
 - **1 · Theremin:** control pitch and volume as above. Only this instrument supports free glide.
 - **2 · Accordion:** move the right hand up or down to choose one of eight note bands, then pinch and hold. Move your left hand toward and away from the center for bellows. The sound fades when still. Easy bellows lets you play melody with just the right hand. Raise one to four left fingers, excluding the thumb, for bass and I, IV, V or vi chords. Left-handed mode swaps roles.
 - **3 · Air piano:** center your palm on a key, then pinch. A faster pinch sounds louder. The key stays locked until release even when your hand moves sideways. Try two simultaneous notes using both hands.
 - **4 · Air guitar:** choose a chord with left hand height. Sweep your right palm down or up across the strings. Faster strokes are louder. Left-handed mode swaps roles. Choose a key and try I–V–vi–IV or minor i–VI–III–VII. Six strings are synthesized without samples. Three lessons cover strumming through a pop progression.
+- **5 · Air drums:** left to right, kick, snare, hi-hat and clap. Raise your palm above the line and strike down on your chosen pad. The return stroke is silent. Speed controls intensity and both hands work independently. Three lessons cover the first hit through a full groove.
 
 Open **Learn** for three lessons per instrument and three in Effects mode. Pick a lesson and press Start lesson. Follow the hand outline and hold each target until the bar advances. Repeat the sequences until automatic confirmation. Completed lessons are remembered in this browser when allowed. Lessons temporarily select C major or the default effect mappings. For Effects, load and play your own track, preferably with Loop enabled. Exit the lesson to restore your settings.
 
@@ -162,6 +164,7 @@ Labels are rendered at 32 px in the file, independently of camera size. **Fill f
 ## Verifiche / Checks
 
 ```sh
+npm run typecheck
 npm test
 npm run build
 npm run preview
@@ -169,7 +172,13 @@ npm run preview
 
 Vitest usa dati sintetici e simulazioni di DOM, worker e dispositivi. Non sostituisce le prove reali sopra. / Vitest uses synthetic inputs and simulated DOM, worker and device APIs. It does not replace the hardware checks above.
 
+La verifica TypeScript include app, test e configurazione Vite. La CI privata ripete test e build su push e proposte di modifica a main. Il workflow Pages è solo manuale, limitato a main e non abilita Pages. Non è necessario per suonare. Prima di qualsiasi pubblicazione verifica diritti, impostazioni di accesso e avvisi delle dipendenze.
+
+TypeScript checks the app, tests and Vite config. Private CI runs tests and build for pushes and pull requests to main. The Pages workflow is manual only, restricted to main and does not enable Pages. You do not need Pages to play. Review rights, access settings and dependency notices before any publication.
+
 ## Crediti / Credits
+
+- [Licenza MIT / MIT license](LICENSE): codice originale / original code. [Avvisi di terzi / Third-party notices](public/THIRD_PARTY_NOTICES.txt) e [Apache 2.0](public/Apache-2.0.txt): modello e runtime MediaPipe / MediaPipe model and runtime.
 
 - [MediaPipe Tasks Vision](https://www.npmjs.com/package/@mediapipe/tasks-vision), [Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) e [modello locale / local model](https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task). WASM e modello serviti in locale, senza CDN a runtime. / Model and WASM served locally without a runtime CDN.
 - [TypeScript](https://www.typescriptlang.org/), [Vite](https://vite.dev/), Web Audio API, [Vitest](https://vitest.dev/), [jsdom](https://github.com/jsdom/jsdom).

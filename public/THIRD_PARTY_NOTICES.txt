@@ -1,0 +1,29 @@
+Manofonia | Componenti di terzi / Third-party notices
+
+The project MIT license does not replace third-party terms. These runtime
+assets are served locally, with no runtime CDN. See Apache-2.0.txt alongside
+this file for the complete Apache License, Version 2.0.
+
+MediaPipe Tasks Vision 0.10.35 | Google / The MediaPipe Authors
+https://www.npmjs.com/package/@mediapipe/tasks-vision/v/0.10.35
+https://github.com/google-ai-edge/mediapipe
+https://github.com/google-ai-edge/mediapipe/blob/master/LICENSE
+Package license: Apache-2.0. Vite bundles the JavaScript API into the worker.
+scripts/wasm.mjs copies the unmodified vision_wasm_module_internal.js and
+vision_wasm_module_internal.wasm from that package into /wasm at install.
+The WebAssembly module includes upstream components; preserve their notices
+and review upstream requirements before redistributing a binary build.
+
+MediaPipe Hand Landmarker (full), float16, version 1 | Google / MediaPipe
+https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker#models
+https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+Unmodified hand_detector.tflite and hand_landmarks_detector.tflite bundle.
+SHA-256: fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1
+Upstream states its source and models are Apache-2.0 unless otherwise noted:
+https://github.com/google-ai-edge/mediapipe/issues/6355#issuecomment-5997480830
+The task archive contains no separate license text. Check the linked model
+documentation and any applicable exceptions before public redistribution.
+
+Build and test dependencies are listed in package-lock.json, with package
+versions and license metadata. User-supplied audio and video are not licensed
+by this project and are not part of this distribution.
