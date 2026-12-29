@@ -8,7 +8,7 @@ import {
 import { Hand, mirrorPalm, OneEuro } from '../src/gestures/hands'
 import { cameraError } from '../src/tracking/camera'
 
-it('mirrors palm coordinates and corrects selfie labels exactly once', () => {
+it('mirrors palm coordinates and keeps the physical hand labels', () => {
   const points = Array.from({ length: 21 }, () => ({ x: 0.25, y: 0.5 }))
   points[8].x = 1
   expect(mirrorPalm(points, 'Left')).toEqual({ side: 'Left', x: 0.75, y: 0.5 })
