@@ -1,5 +1,6 @@
 import { smooth } from './track'
 import { Ensemble } from './ensemble'
+import { Strings } from './pluck'
 import type { Tone } from '../instruments/keys'
 
 export class Voice {
@@ -15,6 +16,7 @@ export class Voice {
   private oscillator = this.context.createOscillator()
   private gain = this.context.createGain()
   readonly mix = this.context.createGain()
+  readonly strings = new Strings(this.context, this.mix)
   readonly output = this.context.createGain()
   private meter?: AnalyserNode
   private bins = new Uint8Array(64)
@@ -56,6 +58,7 @@ export class Voice {
     param.setTargetAtTime(0, now + remainingMs / 1000, 0.005)
   }
   silence() {
+    this.strings.stop()
     this.ensemble?.play([], 0)
     const now = this.context.currentTime
     this.gain.gain.cancelAndHoldAtTime(now)

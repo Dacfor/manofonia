@@ -1,4 +1,8 @@
 export default {
+  guitar: 'Chitarra',
+  strum: 'Pennata',
+  guitarHelp:
+    'Scegli l’accordo alzando o abbassando la sinistra. Passa con la destra sopra e sotto le corde al centro. Più veloce vai, più forte suoni.',
   fillFrame: 'Riempi fotogramma (ritaglio centrale)',
   instrumentChoice: 'Strumento',
   accordion: 'Fisarmonica',

@@ -1,4 +1,8 @@
 export default {
+  guitar: 'Air guitar',
+  strum: 'Strum',
+  guitarHelp:
+    'Move the left hand up or down to choose a chord. Sweep your right hand across the strings in either direction. Faster strokes play louder.',
   fillFrame: 'Fill frame (center crop)',
   instrumentChoice: 'Instrument',
   accordion: 'Accordion',

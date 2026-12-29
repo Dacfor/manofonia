@@ -2,6 +2,8 @@ import './ui/style.css'
 import it from './ui/it'
 import en from './ui/en'
 import { Voice } from './audio/voice'
+import { Guitar, harmony, drawGuitar } from './instruments/guitar'
+let guitar = new Guitar()
 import {
   Keys,
   keyboard,
@@ -144,6 +146,7 @@ function show(key?: Key) {
 }
 function labels() {
   const effect = inEffects(),
+    strings = kind() === 'guitar',
     accordion = kind() === 'accordion',
     piano = kind() === 'piano'
   lessonsFor(effect ? 'effects' : kind(), t)
@@ -153,11 +156,13 @@ function labels() {
   mode.disabled = effect || lessonLock
   lefty.disabled = effect || piano
   mode.options[0].disabled = kind() !== 'theremin'
+  mode.options[3].disabled = strings
   el('zone').hidden = !effect && kind() !== 'theremin'
   el('easyWrap').hidden = !accordion || effect
   easy.disabled = lessonLock
   el('keyHelp').hidden = effect || kind() === 'theremin'
   el('keyHelp').textContent = piano ? t.pianoHelp : t.accHelp + ' ' + t.reverse
+  if (strings) el('keyHelp').textContent = t.guitarHelp + ' ' + t.reverse
   el('title').textContent = effect ? t.effects : t[kind()]
   el('left').textContent = t.left + ' · ' + (lefty.checked ? t.pitch : t.volume)
   el('right').textContent =
@@ -171,6 +176,12 @@ function labels() {
   if (piano) {
     el('left').textContent = t.left + ' · ' + t.press
     el('right').textContent = t.right + ' · ' + t.press
+  }
+  if (strings) {
+    el('left').textContent =
+      t.left + ' · ' + (lefty.checked ? t.strum : t.chord)
+    el('right').textContent =
+      t.right + ' · ' + (lefty.checked ? t.chord : t.strum)
   }
   colors.Left = effect
     ? '#84ffda'
@@ -218,6 +229,7 @@ function stop(error?: Key) {
   clearTimeout(expiry)
   endLesson()
   keyboardState = new Keys()
+  guitar = new Guitar()
   finishRecording()
   video.cancelVideoFrameCallback?.(callback)
   clearTimeout(watchdog)
@@ -260,11 +272,23 @@ function render(now: number) {
       area.bottom,
       goal?.note,
       goal?.volume,
+      goal?.chord,
+      lefty.checked,
+      guitar.fret,
       ...performanceData.notes,
     ].join(':')
     if (stamp !== lastBed) {
       const ctx = keybed.getContext('2d')
-      if (ctx) drawKeys(ctx, kind(), scale(), performanceData.notes, area, goal)
+      if (ctx && kind() === 'guitar')
+        drawGuitar(
+          ctx,
+          lefty.checked,
+          harmony(+key.value, mode.value === 'minor'),
+          guitar.fret,
+          goal?.chord,
+        )
+      else if (ctx)
+        drawKeys(ctx, kind(), scale(), performanceData.notes, area, goal)
       lastBed = stamp
     }
   }
@@ -320,6 +344,36 @@ function perform(now: number) {
           : ''
     previous = undefined
     el('note').textContent = ''
+    return
+  }
+  if (kind() === 'guitar' && !sample) {
+    const { stroke, neck, pick } = guitar.play(hands, now, lefty.checked)
+    const selected =
+      guitar.fret === undefined
+        ? undefined
+        : harmony(+key.value, mode.value === 'minor')[guitar.fret]
+    handLabels[neck] = [t.chord + '  ' + (selected?.name ?? '·')]
+    handLabels[pick] = [
+      guitar.last
+        ? t.strum +
+          (guitar.last.direction > 0 ? ' ↓ ' : ' ↑ ') +
+          percent(guitar.last.velocity)
+        : t.strum,
+    ]
+    el('note').textContent = selected?.name ?? '·'
+    if (selected && stroke) {
+      performanceData = {
+        notes: [],
+        chord: guitar.fret,
+        strum: stroke.direction,
+      }
+      if (!muted)
+        voice?.strings.strike(
+          selected.strings,
+          stroke,
+          +el<HTMLInputElement>('master').value / 100,
+        )
+    }
     return
   }
   if (kind() !== 'theremin' && !sample) {
@@ -565,7 +619,7 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault()
     el('record').click()
   }
-  if (['1', '2', '3'].includes(e.key) && !inEffects()) {
+  if (['1', '2', '3', '4'].includes(e.key) && !inEffects()) {
     e.preventDefault()
     instrument.selectedIndex = +e.key - 1
     instrument.dispatchEvent(new Event('change'))
@@ -592,6 +646,7 @@ key.onchange = () => {
   previous = undefined
 }
 lefty.onchange = () => {
+  guitar = new Guitar()
   previous = undefined
   labels()
 }
@@ -600,6 +655,8 @@ instrument.onchange = () => {
   endLesson()
   voice?.silence()
   keyboardState = new Keys()
+  guitar = new Guitar()
+  if (kind() === 'guitar' && mode.value === 'pentatonic') mode.value = 'major'
   previous = undefined
   if (kind() !== 'theremin' && mode.value === 'free') mode.value = 'major'
   labels()

@@ -7,6 +7,7 @@ export type Lesson = (typeof lessons)[number]
 export const courseLessons = (course: Course) =>
   lessons.filter((item) => item.course === course)
 export type Target = {
+  strum?: number
   note?: number
   volume?: number
   air?: number
@@ -18,6 +19,10 @@ export type Target = {
 export function targetOf(lesson: Lesson, index: number): Target {
   const step = lesson.steps[index % lesson.steps.length]
   switch (lesson.kind) {
+    case 'strum': {
+      const [chord, strum] = step as number[]
+      return { chord, strum }
+    }
     case 'chord': {
       const [note, chord] = step as number[]
       return { note, chord }
@@ -35,6 +40,8 @@ export function targetOf(lesson: Lesson, index: number): Target {
   }
 }
 export function matches(goal: Target, sample: Sample, fx?: Values) {
+  if (goal.strum)
+    return sample.strum === goal.strum && sample.chord === goal.chord
   if (goal.effect)
     return !!fx && Math.abs(fx[goal.effect] - goal.amount!) <= 0.13
   if (goal.air !== undefined)
@@ -78,7 +85,7 @@ export class Exercise {
       return
     }
     this.since ??= now
-    this.fraction = (now - this.since) / this.lesson.hold
+    this.fraction = this.lesson.hold ? (now - this.since) / this.lesson.hold : 1
     if (this.fraction >= 1) {
       this.index++
       this.fraction = 0

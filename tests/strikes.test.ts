@@ -1,0 +1,56 @@
+import { it, expect } from 'vitest'
+import { Crossing } from '../src/instruments/strikes'
+import { fretAt, harmony, Guitar } from '../src/instruments/guitar'
+import { Hand } from '../src/gestures/hands'
+import { stringWave } from '../src/audio/pluck'
+import { Exercise, courseLessons } from '../src/lessons/engine'
+
+it('distinguishes alternating strokes, scales velocity and rejects line jitter', () => {
+  const c = new Crossing()
+  expect(c.read(0.4, 0)).toBeUndefined()
+  expect(c.read(0.51, 50)).toBeUndefined()
+  const slow = c.read(0.57, 170)!
+  expect(slow.direction).toBe(1)
+  expect(c.read(0.55, 220)).toBeUndefined()
+  const fast = c.read(0.32, 280)!
+  expect(fast.direction).toBe(-1)
+  expect(fast.velocity).toBeGreaterThan(slow.velocity)
+  expect(c.read(0.8, 320)).toBeUndefined()
+  c.read(undefined, 400)
+  expect(c.read(0.1, 460)).toBeUndefined()
+  expect(c.read(0.8, 900)).toBeUndefined()
+})
+it('transposes major and minor progressions and stabilizes chord boundaries', () => {
+  expect(harmony(0, false).map((c) => c.name)).toEqual(['C', 'G', 'Am', 'F'])
+  expect(harmony(9, true).map((c) => c.name)).toEqual(['Am', 'F', 'C', 'G'])
+  expect(harmony(2, false)[0].strings).toHaveLength(6)
+  expect(fretAt(0.33, 0)).toBe(0)
+  expect(fretAt(0.36, 0)).toBe(1)
+})
+it('uses the left hand for strokes in left-handed mode', () => {
+  const g = new Guitar(),
+    hands = { Left: new Hand(), Right: new Hand() }
+  hands.Right.update({ x: 0.85, y: 0.2 }, 0)
+  hands.Left.update({ x: 0.2, y: 0.3 }, 0)
+  g.play(hands, 0, true)
+  hands.Left.update({ x: 0.2, y: 0.8 }, 100)
+  expect(g.play(hands, 100, true).stroke?.direction).toBe(1)
+  expect(g.fret).toBe(0)
+  expect(g.play(hands, 105, true).stroke).toBeUndefined()
+})
+it('generates a bounded decaying pluck', () => {
+  const wave = stringWave(24000, 64)
+  expect(wave.every((s) => Math.abs(s) <= 1)).toBe(true)
+  const energy = (a: Float32Array) => a.reduce((v, s) => v + s * s, 0)
+  expect(energy(wave.slice(-800))).toBeLessThan(energy(wave.slice(0, 800)))
+})
+it('accepts a single matching strum, not a held chord', () => {
+  const lessons = courseLessons('guitar')
+  expect(lessons).toHaveLength(3)
+  const lesson = new Exercise(lessons[0])
+  lesson.observe(0, { notes: [], chord: 0 })
+  lesson.observe(50, { notes: [], chord: 1, strum: 1 })
+  expect(lesson.index).toBe(0)
+  lesson.observe(100, { notes: [], chord: 0, strum: 1 })
+  expect(lesson.index).toBe(1)
+})
