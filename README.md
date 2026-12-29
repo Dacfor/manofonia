@@ -1,5 +1,9 @@
 # Manofonia
 
+![Demo di Manofonia con mani simulate / demo with simulated hands](docs/media/demo.gif)
+
+Anteprima con mani simulate (nessuna webcam). / Preview with simulated hands (no webcam).
+
 ## Italiano
 
 Cinque strumenti (theremin, fisarmonica, aria-piano, chitarra, batteria), 18 lezioni, effetti a gesti e registrazione in locale. Nessun account nell’app, nessun upload, nessun microfono. Il progetto è privato: per clonarlo occorre accesso al repository. Se hai già i file, apri un terminale nella cartella con `package.json` e salta le prime due righe.
