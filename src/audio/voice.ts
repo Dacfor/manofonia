@@ -1,7 +1,17 @@
 import { HOLD } from '../gestures/hands'
 import { smooth } from './track'
+import { Ensemble } from './ensemble'
+import type { Tone } from '../instruments/keys'
 
 export class Voice {
+  private ensemble?: Ensemble
+  keys(tones: (Tone | undefined)[], master: number, piano: boolean) {
+    if (this.ensemble?.piano !== piano) {
+      this.ensemble?.stop()
+      this.ensemble = new Ensemble(this.context, this.mix, piano)
+    }
+    this.ensemble.play(tones, master)
+  }
   readonly context = new AudioContext({ latencyHint: 'interactive' })
   private oscillator = this.context.createOscillator()
   private gain = this.context.createGain()
@@ -47,11 +57,13 @@ export class Voice {
     param.setTargetAtTime(0, now + Math.max(0, HOLD - age) / 1000, 0.005)
   }
   silence() {
+    this.ensemble?.play([], 0)
     const now = this.context.currentTime
     this.gain.gain.cancelAndHoldAtTime(now)
     this.gain.gain.setTargetAtTime(0, now, 0.005)
   }
   close() {
+    this.ensemble?.stop()
     this.oscillator.stop()
     void this.context.close()
   }

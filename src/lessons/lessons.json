@@ -1,0 +1,201 @@
+[
+  {
+    "course": "theremin",
+    "it": {
+      "title": "Nota e volume",
+      "guide": "Alza e abbassa la mano del volume mantenendo l’altra in vista."
+    },
+    "en": {
+      "title": "Note and volume",
+      "guide": "Move your volume hand up and down while keeping the other visible."
+    },
+    "kind": "volume",
+    "steps": [0.25, 0.72, 0.42, 0.83, 0.33],
+    "hold": 1000
+  },
+  {
+    "course": "theremin",
+    "it": {
+      "title": "Fermarsi sulle note",
+      "guide": "Tieni la nota indicata con volume udibile."
+    },
+    "en": {
+      "title": "Hold the note",
+      "guide": "Hold the target note at an audible volume."
+    },
+    "kind": "note",
+    "steps": [60, 62, 64, 65, 67, 65, 64, 62, 60],
+    "hold": 900
+  },
+  {
+    "course": "theremin",
+    "it": {
+      "title": "Una melodia breve",
+      "guide": "Segui le note in ordine, mantenendo il volume."
+    },
+    "en": {
+      "title": "Short tune",
+      "guide": "Follow the notes in order while keeping the volume up."
+    },
+    "kind": "note",
+    "steps": [60, 64, 62, 67, 65, 64, 62, 60, 67, 69, 67, 64, 62, 60],
+    "hold": 430
+  },
+  {
+    "course": "accordion",
+    "it": {
+      "title": "Muovere il mantice",
+      "guide": "Muovi la mano del mantice verso il centro e fuori, poi fermala."
+    },
+    "en": {
+      "title": "Move the bellows",
+      "guide": "Move the bellows hand inward and outward, then stop."
+    },
+    "kind": "air",
+    "steps": [1, 0, 1, 0, 1, 0],
+    "hold": 420
+  },
+  {
+    "course": "accordion",
+    "it": {
+      "title": "Suonare 5 note",
+      "guide": "Con il mantice facile unisci pollice e indice sulla riga indicata."
+    },
+    "en": {
+      "title": "Play five notes",
+      "guide": "With easy bellows, pinch thumb and index on the target row."
+    },
+    "kind": "note",
+    "steps": [60, 62, 64, 65, 67, 65, 64, 62, 60],
+    "hold": 520
+  },
+  {
+    "course": "accordion",
+    "it": {
+      "title": "Melodia e accordi",
+      "guide": "Tieni la nota con il pinch. Alza 1, 2, 3 o 4 dita della mano del mantice per I, IV, V o vi."
+    },
+    "en": {
+      "title": "Melody with chords",
+      "guide": "Pinch the note. Raise 1, 2, 3 or 4 bellows fingers for I, IV, V or vi."
+    },
+    "kind": "chord",
+    "steps": [
+      [60, 1],
+      [64, 1],
+      [65, 2],
+      [69, 2],
+      [67, 3],
+      [71, 3],
+      [69, 4],
+      [60, 1]
+    ],
+    "hold": 550
+  },
+  {
+    "course": "piano",
+    "it": {
+      "title": "Il pinch",
+      "guide": "Porta il palmo sul tasto, unisci pollice e indice e poi riaprili."
+    },
+    "en": {
+      "title": "The pinch",
+      "guide": "Move your palm onto the key, pinch thumb and index, then release."
+    },
+    "kind": "note",
+    "steps": [60, 64, 60, 64, 67, 64],
+    "hold": 420
+  },
+  {
+    "course": "piano",
+    "it": {
+      "title": "Scala",
+      "guide": "Suona i tasti evidenziati. Riapri le dita prima del tasto successivo."
+    },
+    "en": {
+      "title": "Scale",
+      "guide": "Play the highlighted keys. Release before moving to the next key."
+    },
+    "kind": "note",
+    "steps": [60, 62, 64, 65, 67, 69, 71, 72, 71, 69, 67, 65, 64, 62, 60],
+    "hold": 300
+  },
+  {
+    "course": "piano",
+    "it": {
+      "title": "Una melodia breve",
+      "guide": "Segui il bersaglio da sinistra a destra e ritorno. Puoi alternare le mani."
+    },
+    "en": {
+      "title": "Short tune",
+      "guide": "Follow the target across the keys and back. Try alternating hands."
+    },
+    "kind": "note",
+    "steps": [60, 67, 64, 65, 62, 64, 67, 72, 69, 67, 64, 62, 60],
+    "hold": 300
+  },
+  {
+    "course": "effects",
+    "it": {
+      "title": "Filtro",
+      "guide": "Avvia il brano. Abbassa la destra per aumentare il filtro, alzala per ridurlo."
+    },
+    "en": {
+      "title": "Filter",
+      "guide": "Play your track. Lower your right hand to increase filtering and raise it to reduce it."
+    },
+    "kind": "fx",
+    "steps": [
+      ["filter", 0.2],
+      ["filter", 0.7],
+      ["filter", 0.4],
+      ["filter", 0.8],
+      ["filter", 0.25]
+    ],
+    "hold": 800
+  },
+  {
+    "course": "effects",
+    "it": {
+      "title": "Riverbero e delay",
+      "guide": "Alza la sinistra per il riverbero. Allontana le mani per il delay."
+    },
+    "en": {
+      "title": "Reverb and delay",
+      "guide": "Raise your left hand for reverb. Spread your hands apart for delay."
+    },
+    "kind": "fx",
+    "steps": [
+      ["reverb", 0.2],
+      ["reverb", 0.65],
+      ["delay", 0.25],
+      ["delay", 0.65],
+      ["reverb", 0.35],
+      ["delay", 0.4]
+    ],
+    "hold": 700
+  },
+  {
+    "course": "effects",
+    "it": {
+      "title": "Un passaggio sul tuo brano",
+      "guide": "Segui i valori sul brano in riproduzione. Per lo stutter stringi il pugno sinistro."
+    },
+    "en": {
+      "title": "Perform a passage",
+      "guide": "Match the targets during playback. Make a left fist for stutter."
+    },
+    "kind": "fx",
+    "steps": [
+      ["filter", 0.6],
+      ["reverb", 0.6],
+      ["delay", 0.5],
+      ["stutter", 1],
+      ["filter", 0.25],
+      ["delay", 0.7],
+      ["reverb", 0.3],
+      ["filter", 0.15]
+    ],
+    "hold": 550
+  }
+]

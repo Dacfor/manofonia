@@ -95,6 +95,12 @@
             <video muted playsinline></video>
             <div id="zone"></div>
             <canvas
+              id="keybed"
+              width="800"
+              height="600"
+              aria-hidden="true"
+            ></canvas>
+            <canvas
               id="overlay"
               width="800"
               height="600"
@@ -159,6 +165,12 @@
           </div>
         </div>
         <aside>
+          <label for="instrument" data-t="instrumentChoice"></label>
+          <select id="instrument">
+            <option value="theremin" data-t="theremin"></option>
+            <option value="accordion" data-t="accordion"></option>
+            <option value="piano" data-t="piano"></option>
+          </select>
           <div class="row">
             <h2 id="title">Theremin</h2>
             <output id="note">·</output>
@@ -166,6 +178,39 @@
           <button id="mute" aria-keyshortcuts="M">
             <span id="muteLabel"></span> <kbd>M</kbd>
           </button>
+          <label class="row" id="easyWrap" hidden
+            ><input type="checkbox" id="easy" /><span data-t="easy"></span
+          ></label>
+          <p id="keyHelp" class="fine" hidden></p>
+          <details id="learn">
+            <summary>
+              <span data-t="learn"></span> <small id="completed"></small>
+            </summary>
+            <p data-t="practice" class="fine"></p>
+            <label for="lesson" data-t="learn"></label>
+            <select id="lesson"></select>
+            <button id="practice"></button>
+            <div id="task" hidden>
+              <svg
+                viewBox="0 0 80 80"
+                width="64"
+                height="64"
+                aria-hidden="true"
+              >
+                <path
+                  id="gestureShape"
+                  stroke="currentColor"
+                  stroke-width="4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  fill="none"
+                />
+              </svg>
+              <p id="instruction" class="fine"></p>
+              <strong id="goal" aria-live="polite"></strong>
+              <progress id="progress"></progress>
+            </div>
+          </details>
           <label for="mode" data-t="mode"></label>
           <select id="mode">
             <option value="free" data-t="free"></option>

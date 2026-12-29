@@ -9,6 +9,7 @@ import {
   intensity,
   type Effect,
   type Gesture,
+  type Values,
 } from '../gestures/effects'
 import type { Hand } from '../gestures/hands'
 import { percent, sides, type Labels } from '../visuals/overlay'
@@ -42,6 +43,28 @@ const rows = (Object.keys(defaults) as Effect[]).map((effect) => {
 
 export const hasSong = () => !!track
 export const inEffects = () => !!track && session.value === 'effects'
+export let liveEffects: Values | undefined
+export function lessonMappings() {
+  const undo = rows.map(({ effect, active, choice, amount }) => {
+    const prev = {
+      checked: active.checked,
+      choice: choice.value,
+      amount: amount.value,
+    }
+    active.checked = true
+    choice.value = defaults[effect]
+    amount.value = '100'
+    active.disabled = amount.disabled = choice.disabled = true
+    return () => {
+      active.disabled = false
+      active.checked = prev.checked
+      choice.value = prev.choice
+      amount.value = prev.amount
+      amount.disabled = choice.disabled = !prev.checked
+    }
+  })
+  return () => undo.forEach((fn) => fn())
+}
 
 function update() {
   node('play').textContent = track?.playing ? t.halt : t.play
@@ -175,6 +198,8 @@ export function gesturesToTrack(
         )
   }
   track?.apply(fx)
+  liveEffects =
+    track?.playing && !controls.reset && !calibrating ? fx : undefined
   for (const { effect, active, choice } of rows) {
     if (!active.checked) continue
     for (const side of sides) {

@@ -1,5 +1,6 @@
 import type { Point } from '../gestures/hands'
 import type { Voice } from '../audio/voice'
+import { colors } from '../visuals/overlay'
 
 export type Scene = {
   left?: Point
@@ -7,6 +8,7 @@ export type Scene = {
   area: { top: number; bottom: number }
   caption: string
   overlay?: HTMLCanvasElement
+  keybed?: HTMLCanvasElement
 }
 export type Options = {
   portrait: boolean
@@ -76,9 +78,10 @@ export function capture(
       ctx.restore()
     }
     const frame = scene()
+    if (options.guides && frame.keybed) ctx.drawImage(frame.keybed, x, y, w, h)
     if (frame.overlay) ctx.drawImage(frame.overlay, x, y, w, h)
     if (!options.hideCamera && !options.guides) return
-    if (options.guides) {
+    if (options.guides && !frame.keybed) {
       const { top, bottom } = frame.area
       ctx.strokeStyle = '#ffffff80'
       ctx.lineWidth = 2
@@ -105,8 +108,8 @@ export function capture(
       ctx.fill()
       ctx.stroke()
     }
-    dot(frame.left, '#84edc4')
-    dot(frame.right, '#ff9164')
+    dot(frame.left, colors.Left)
+    dot(frame.right, colors.Right)
   }
   draw()
   const stream = canvas.captureStream(30)

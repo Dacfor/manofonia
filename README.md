@@ -2,7 +2,7 @@
 
 ## Italiano
 
-Theremin ed effetti a gesti, in locale. Nessun account nell’app, nessun upload, nessun microfono. Il progetto è privato: per clonarlo occorre accesso al repository. Se hai già i file, apri un terminale nella cartella con `package.json` e salta le prime due righe.
+Theremin, fisarmonica, aria-piano, effetti a gesti e registrazione in locale. Nessun account nell’app, nessun upload, nessun microfono. Il progetto è privato: per clonarlo occorre accesso al repository. Se hai già i file, apri un terminale nella cartella con `package.json` e salta le prime due righe.
 
 ### Avvio
 
@@ -43,6 +43,16 @@ Computer e telefono sulla stessa rete Wi-Fi: esegui `npm run dev:phone`, consent
 
 Se il tracking non parte, controlla `public/hand_landmarker.task` e riesegui `npm ci` (prepara `public/wasm`). Chiudi altri programmi che usano la camera. Se necessario verifica il permesso camera sia nel sistema sia nel sito. Per il suono controlla anche l’uscita audio e che la scheda non sia silenziata.
 
+### Strumenti e lezioni
+
+Scegli lo strumento sul palco in modalità Suona o usa i tasti **1**, **2**, **3**. Il pinch consiste nell’unire pollice e indice, poi separarli per rilasciare la nota. Tieni la mano rivolta verso la camera.
+
+- **1 · Theremin:** altezza e volume come nella prova sopra. Il glide libero è disponibile solo qui.
+- **2 · Fisarmonica:** scegli una delle otto fasce in altezza con la destra e tieni il pinch. Sposta la sinistra dal centro verso l’esterno e ritorno per il mantice: da ferma il suono sfuma. Con Mantice facile puoi suonare la melodia anche solo con la destra. Alza da uno a quattro dita della sinistra, pollice escluso, per basso e accordo I, IV, V, vi. Modalità mancino inverte i ruoli.
+- **3 · Aria-piano:** porta il centro del palmo su un tasto, poi fai il pinch. Una chiusura rapida suona più forte. Il tasto resta agganciato fino al rilascio, anche se sposti la mano. Prova due note contemporaneamente con le due mani.
+
+Apri **Impara** per tre lezioni per ogni strumento e tre in modalità Effetti. Seleziona una lezione e premi Inizia lezione. Segui la sagoma e mantieni il bersaglio finché avanza la barra; ripeti le sequenze fino alla conferma automatica. I progressi restano nella pagina fino al ricaricamento. Le lezioni impostano temporaneamente Do maggiore o le assegnazioni predefinite degli effetti. Per queste ultime carica e riproduci un brano, preferibilmente con Ripeti attivo. Alla fine esci dalla lezione per recuperare le tue impostazioni.
+
 ### Il mio brano
 
 **Mani e valori** è attivo all’avvio anche nelle registrazioni. Mostra le 21 articolazioni, nota e frequenza, volume gestuale o intensità degli effetti assegnati. Disattivalo per tenere solo gli indicatori di posizione sul palco. Il testo non viene specchiato.
@@ -58,14 +68,14 @@ Seleziona Scie, Particelle, Anello audio o Neon, oppure usa **V** per passare al
 
 ### Registrazione video
 
-1. Scegli **9:16** (720×1280) o **16:9** (1280×720). Per tenere entrambe le mani nel video, l’immagine specchiata rimane intera, con margini scuri. I menu non vengono registrati. Puoi includere le guide oppure scegliere **Solo gesti**, che salva soltanto gli indicatori delle mani su sfondo scuro, senza riprendere la persona nel file. La webcam serve comunque al tracking.
+1. Scegli **9:16** (720×1280) o **16:9** (1280×720). Per tenere entrambe le mani nel video, l’immagine specchiata rimane intera, con margini scuri. I menu non vengono registrati. Puoi includere le guide oppure scegliere **Solo gesti**, che salva gesti e grafica su sfondo scuro, senza riprendere la persona nel file. La webcam serve comunque al tracking.
 2. Premi **R** o **Registra**. Il conto alla rovescia dura tre secondi; ripremi per annullarlo. Il brano ha comandi separati: per includere l’inizio, premi Spazio appena compare il timer. Il file riceve il mix finale (M compreso), mai il microfono.
 3. Premi di nuovo R e scegli **Scarica ultimo video** in alto. MP4 se disponibile, altrimenti WebM. Restando nella scheda eviti che la registrazione termini in anticipo. Le clip restano in memoria: registrane una breve e salvala prima di ricaricare la pagina o sostituirla con un’altra.
 4. Prova entrambi i formati, controlla il sincronismo gesto-suono all’inizio e alla fine, poi verifica l’apertura sul telefono. Se la registrazione non funziona, prova Chrome o Edge aggiornato. Prima di pubblicare controlla i diritti sul brano.
 
 ## English
 
-Local two-hand theremin and gesture effects. No app account, uploads or microphone. Cloning requires access to the private repository. If you have the files already, open a terminal beside `package.json` and skip the first two lines.
+Local theremin, accordion, air piano, gesture effects and video recording. No app account, uploads or microphone. Cloning requires access to the private repository. If you have the files already, open a terminal beside `package.json` and skip the first two lines.
 
 ### Start
 
@@ -97,6 +107,16 @@ With computer and phone on the same Wi-Fi, run `npm run dev:phone`, allow privat
 
 If tracking fails, check `public/hand_landmarker.task` and rerun `npm ci` to populate `public/wasm`. Close other camera apps and check both system and site permissions. Check audio output and tab mute settings if silent.
 
+### Instruments and lessons
+
+Select an instrument in Perform mode or press **1**, **2**, **3**. For a pinch, touch your thumb and index finger together, then separate them to release. Keep the palm facing the camera.
+
+- **1 · Theremin:** control pitch and volume as above. Only this instrument supports free glide.
+- **2 · Accordion:** move the right hand up or down to choose one of eight note bands, then pinch and hold. Move your left hand toward and away from the center for bellows. The sound fades when still. Easy bellows lets you play melody with just the right hand. Raise one to four left fingers, excluding the thumb, for bass and I, IV, V or vi chords. Left-handed mode swaps roles.
+- **3 · Air piano:** center your palm on a key, then pinch. A faster pinch sounds louder. The key stays locked until release even when your hand moves sideways. Try two simultaneous notes using both hands.
+
+Open **Learn** for three lessons per instrument and three in Effects mode. Pick a lesson and press Start lesson. Follow the hand outline and hold each target until the bar advances. Repeat the sequences until automatic confirmation. Progress lasts until page reload. Lessons temporarily select C major or the default effect mappings. For Effects, load and play your own track, preferably with Loop enabled. Exit the lesson to restore your settings.
+
 ### My track
 
 **Hand overlay** starts enabled, including in recordings. It shows all 21 joints, note and frequency, gesture volume or mapped effect intensities. Disable it for just the position dots on stage. Labels are never mirrored.
@@ -112,7 +132,7 @@ Select Trails, Particles, Spectrum ring or Neon, or press **V** to cycle. **Auto
 
 ### Video recording
 
-1. Pick **9:16** (720×1280) or **16:9** (1280×720). The full mirrored frame fits between dark margins to keep both hands visible. Menus are never captured. Choose optional guides or **Gestures only** to save hand markers on a dark background without a camera image. Tracking still requires the camera.
+1. Pick **9:16** (720×1280) or **16:9** (1280×720). The full mirrored frame fits between dark margins to keep both hands visible. Menus are never captured. Choose optional guides or **Gestures only** to save gestures and graphics on a dark background without a camera image. Tracking still requires the camera.
 2. Press **R** or **Record** for a three-second countdown. Press again to cancel. Playback is independent: press Space when the timer appears to include the start of your track. Recording uses the final mix (including M), never the microphone.
 3. Press R again and use **Download latest video** at the top. The browser tries MP4 first, then WebM. Keep the tab visible or capture stops. Clips stay in memory: record a short one and save it before reloading or replacing it with another.
 4. Check both orientations, gesture/audio sync at the start and end, and phone playback. Try an up-to-date Chrome or Edge if recording fails. Check music rights before posting.
@@ -131,4 +151,4 @@ Vitest usa dati sintetici e simulazioni di DOM, worker e dispositivi. Non sostit
 
 - [MediaPipe Tasks Vision](https://www.npmjs.com/package/@mediapipe/tasks-vision), [Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) e [modello locale / local model](https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task). WASM e modello serviti in locale, senza CDN a runtime. / Model and WASM served locally without a runtime CDN.
 - [TypeScript](https://www.typescriptlang.org/), [Vite](https://vite.dev/), Web Audio API, [Vitest](https://vitest.dev/), [jsdom](https://github.com/jsdom/jsdom).
-- [Specifiche / Specification](docs/SPECIFICHE.md). Le fasi successive non sono incluse. / Later phases are not included.
+- [Specifiche / Specification](docs/SPECIFICHE.md). Nessuna pubblicazione automatica. / No automatic publishing.

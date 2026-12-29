@@ -157,11 +157,14 @@ button:hover {
   height: 10px;
   border-radius: 50%;
   margin-right: 7px;
-  background: var(--mint);
+  background: var(--handLeft, var(--mint));
 }
 .legend span + span:before,
 #Right {
-  background: var(--orange);
+  background: var(--handRight, var(--orange));
+}
+#Left {
+  background: var(--handLeft, var(--mint));
 }
 #stage {
   align-items: start;
@@ -353,12 +356,57 @@ video {
     #ffffff26 calc(12.5% - 1px) 12.5%
   );
 }
+#keybed,
 #overlay {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
+}
+#instrument {
+  font-size: 17px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+#learn {
+  padding: 12px 0;
+  border-block: 1px solid #bbc7c2;
+}
+#learn small {
+  font-size: 12px;
+  letter-spacing: 0;
+}
+#learn summary {
+  color: #146854;
+}
+#task svg {
+  float: left;
+  color: #146854;
+}
+#goal {
+  clear: both;
+  font-size: 17px;
+  letter-spacing: 0;
+}
+#progress {
+  width: 100%;
+  accent-color: #146854;
+}
+#keyHelp,
+#instruction {
+  margin: 10px 0;
+}
+#stage aside {
+  max-height: 95vh;
+  overflow-y: auto;
+  padding: 0 8px 10px 0;
+}
+@media (max-width: 800px) {
+  #stage aside {
+    max-height: none;
+    overflow: visible;
+  }
 }
 i {
   position: absolute;

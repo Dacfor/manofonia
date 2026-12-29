@@ -2,6 +2,23 @@ import './ui/style.css'
 import it from './ui/it'
 import en from './ui/en'
 import { Voice } from './audio/voice'
+import {
+  Keys,
+  keyboard,
+  chordNames,
+  nameOf,
+  type Instrument,
+  type Sample,
+} from './instruments/keys'
+import { drawKeys } from './visuals/keybed'
+import {
+  initLessons,
+  lessonsFor,
+  checkLesson,
+  activeTarget,
+  endLesson,
+} from './ui/learn'
+import { colors } from './visuals/overlay'
 import { Visuals, nextStyle, type Style } from './visuals/styles'
 import { drawHands, percent, type Labels } from './visuals/overlay'
 import { initRecord, localizeRecord, finishRecording } from './ui/record'
@@ -13,6 +30,8 @@ import {
   gesturesToTrack,
   closeSong,
   toggleSong,
+  liveEffects,
+  lessonMappings,
 } from './ui/song'
 import { Hand, type Side } from './gestures/hands'
 import {
@@ -31,6 +50,17 @@ const el = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById(id) as T
 const select = (id: string) => el<HTMLSelectElement>(id)
 const video = document.querySelector('video')!
+const instrument = select('instrument')
+const easy = el<HTMLInputElement>('easy')
+const keybed = el<HTMLCanvasElement>('keybed')
+let keyboardState = new Keys()
+let performanceData: Sample = { notes: [] }
+let lessonLock = false
+let lastBed = ''
+const kind = () => instrument.value as Instrument
+function scale() {
+  return keyboard(mode.value as Mode, +key.value)
+}
 const overlay = el<HTMLCanvasElement>('overlay')
 const style = select('style'),
   autoStyle = el<HTMLInputElement>('autoStyle')
@@ -110,15 +140,51 @@ function show(key?: Key) {
   el('status').textContent = key ? t[key] : ''
 }
 function labels() {
-  key.disabled = mode.value === 'free' && !hasSong()
-  mode.disabled =
-    lefty.disabled =
-    el<HTMLInputElement>('master').disabled =
-      inEffects()
-  el('title').textContent = inEffects() ? t.effects : 'Theremin'
+  const effect = inEffects(),
+    accordion = kind() === 'accordion',
+    piano = kind() === 'piano'
+  lessonsFor(effect ? 'effects' : kind(), t)
+  key.disabled = lessonLock || (mode.value === 'free' && !hasSong())
+  el<HTMLInputElement>('master').disabled = effect
+  instrument.disabled = effect
+  mode.disabled = effect || lessonLock
+  lefty.disabled = effect || piano
+  mode.options[0].disabled = kind() !== 'theremin'
+  el('zone').hidden = !effect && kind() !== 'theremin'
+  el('easyWrap').hidden = !accordion || effect
+  easy.disabled = lessonLock
+  el('keyHelp').hidden = effect || kind() === 'theremin'
+  el('keyHelp').textContent = piano ? t.pianoHelp : t.accHelp + ' ' + t.reverse
+  el('title').textContent = effect ? t.effects : t[kind()]
   el('left').textContent = t.left + ' · ' + (lefty.checked ? t.pitch : t.volume)
   el('right').textContent =
     t.right + ' · ' + (lefty.checked ? t.volume : t.pitch)
+  if (accordion) {
+    el('left').textContent =
+      t.left + ' · ' + (lefty.checked ? t.press : t.bellows)
+    el('right').textContent =
+      t.right + ' · ' + (lefty.checked ? t.bellows : t.press)
+  }
+  if (piano) {
+    el('left').textContent = t.left + ' · ' + t.press
+    el('right').textContent = t.right + ' · ' + t.press
+  }
+  colors.Left = effect
+    ? '#84ffda'
+    : accordion
+      ? '#fca3ff'
+      : piano
+        ? '#7ad8ff'
+        : '#84ffda'
+  colors.Right = effect
+    ? '#ff9865'
+    : accordion
+      ? '#ffe079'
+      : piano
+        ? '#b9a0ff'
+        : '#ff9865'
+  document.documentElement.style.setProperty('--handLeft', colors.Left)
+  document.documentElement.style.setProperty('--handRight', colors.Right)
   if (inEffects()) {
     el('left').textContent = t.left
     el('right').textContent = t.right
@@ -146,6 +212,8 @@ function toggleMute() {
   labels()
 }
 function stop(error?: Key) {
+  endLesson()
+  keyboardState = new Keys()
   finishRecording()
   video.cancelVideoFrameCallback?.(callback)
   clearTimeout(watchdog)
@@ -173,7 +241,28 @@ function stop(error?: Key) {
 function render(now: number, age: number) {
   if (autoStyle.checked && now >= cycleAt) cycle(true)
   handLabels = { Left: [], Right: [] }
+  performanceData = { notes: [] }
   perform(now, age)
+  checkLesson(now, performanceData, inEffects() ? liveEffects : undefined)
+  const goal = activeTarget()
+  keybed.hidden = inEffects() || (kind() === 'theremin' && !goal)
+  if (!keybed.hidden) {
+    const stamp = [
+      kind(),
+      mode.value,
+      key.value,
+      area.top,
+      area.bottom,
+      goal?.note,
+      goal?.volume,
+      ...performanceData.notes,
+    ].join(':')
+    if (stamp !== lastBed) {
+      const ctx = keybed.getContext('2d')
+      if (ctx) drawKeys(ctx, kind(), scale(), performanceData.notes, area, goal)
+      lastBed = stamp
+    }
+  }
   if (!pen && (hands.Left.at(now) || hands.Right.at(now)))
     pen = overlay.getContext('2d')
   if (pen) {
@@ -222,6 +311,52 @@ function perform(now: number, age: number) {
     el('note').textContent = ''
     return
   }
+  if (kind() !== 'theremin' && !sample) {
+    const piano = kind() === 'piano',
+      keys = scale()
+    const { sample: played, tones } = keyboardState.play(
+      hands,
+      now,
+      area,
+      piano ? 'piano' : 'accordion',
+      lefty.checked,
+      easy.checked,
+      keys,
+      +key.value,
+    )
+    performanceData = played
+    const lead = pitchSide(lefty.checked)
+    for (const side of ['Left', 'Right'] as const) {
+      const player = keyboardState.players[side]
+      if (!piano && side !== lead) {
+        handLabels[side] = [
+          t.bellows + '  ' + percent(played.air ?? 0),
+          t.chord + '  ' + (chordNames[player.raised - 1] ?? '·'),
+        ]
+      } else if (player.key !== undefined) {
+        handLabels[side] = [
+          nameOf(keys[player.key]) +
+            '  ·  ' +
+            (player.pressed
+              ? percent(piano ? player.velocity : (played.air ?? 0))
+              : t.press),
+        ]
+      }
+    }
+    el('note').textContent = played.notes.map(nameOf).join(' ') || '·'
+    if (!notice || noticeUntil <= now)
+      el('hint').textContent =
+        piano || easy.checked
+          ? !left && !right
+            ? t.noKeys
+            : ''
+          : !left || !right
+            ? t.both
+            : ''
+    if (!muted)
+      voice?.keys(tones, +el<HTMLInputElement>('master').value / 100, piano)
+    return
+  }
   if (!left || !right || sample) {
     handLabels.Left = [lefty.checked ? t.pitch : t.volume]
     handLabels.Right = [lefty.checked ? t.volume : t.pitch]
@@ -239,6 +374,8 @@ function perform(now: number, age: number) {
     previous,
   )
   const midi = Math.round(previous)
+  performanceData.volume = height(volume, area)
+  if (performanceData.volume > 0.1) performanceData.notes = [midi]
   el('note').textContent = notes[midi % 12] + (Math.floor(midi / 12) - 1)
   handLabels[pitchSide(lefty.checked)] = [
     t.noteName + '  ' + el('note').textContent,
@@ -408,6 +545,11 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault()
     el('record').click()
   }
+  if (['1', '2', '3'].includes(e.key) && !inEffects()) {
+    e.preventDefault()
+    instrument.selectedIndex = +e.key - 1
+    instrument.dispatchEvent(new Event('change'))
+  }
   if (e.key.toLowerCase() === 'v') {
     e.preventDefault()
     cycle()
@@ -434,6 +576,33 @@ lefty.onchange = () => {
   labels()
 }
 language.onchange = translate
+instrument.onchange = () => {
+  endLesson()
+  voice?.silence()
+  keyboardState = new Keys()
+  previous = undefined
+  if (kind() !== 'theremin' && mode.value === 'free') mode.value = 'major'
+  labels()
+}
+initLessons((course, auto) => {
+  if (course === 'effects') return lessonMappings()
+  const original = { mode: mode.value, key: key.value, easy: easy.checked }
+  mode.value = 'major'
+  key.value = '0'
+  easy.checked = auto
+  previous = undefined
+  lessonLock = mode.disabled = key.disabled = easy.disabled = true
+  return () => {
+    lessonLock = false
+    mode.value = original.mode
+    key.value = original.key
+    easy.checked = original.easy
+    mode.disabled = inEffects()
+    key.disabled = mode.value === 'free' && !hasSong()
+    easy.disabled = false
+    previous = undefined
+  }
+})
 initSong(() => voice, labels)
 initRecord(
   video,
@@ -446,6 +615,7 @@ initRecord(
       right: hands.Right.at(now),
       caption: el('title').textContent + '  ' + el('note').textContent,
       overlay: showHands.checked || style.value !== 'off' ? overlay : undefined,
+      keybed: kind() !== 'theremin' && !inEffects() ? keybed : undefined,
     }
   },
 )
