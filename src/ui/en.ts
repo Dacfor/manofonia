@@ -1,4 +1,19 @@
 export default {
+  quickHelp: 'Quick help',
+  shortcuts:
+    '1–5: switch instruments in Perform mode. Space: start or stop your track. M: mute all. R: start or stop recording. V: change visuals. ?: help. Esc: close.',
+  closeHelp: 'Close',
+  presets: 'Local presets',
+  presetInfo:
+    'Preferences and completed lessons stay in this browser if allowed. Save up to three setups. Saving to the same slot replaces its preset. Media files are not stored.',
+  slot: 'Slot',
+  save: 'Save',
+  load: 'Load',
+  saved: 'Preset saved.',
+  loaded: 'Preset loaded.',
+  empty: 'Preset empty or unavailable.',
+  storageError: 'Could not save. Check browser permissions.',
+  presetBusy: 'Finish the lesson or recording first.',
   drums: 'Air drums',
   kick: 'Kick',
   snare: 'Snare',

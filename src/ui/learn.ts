@@ -10,11 +10,15 @@ import { percent } from '../visuals/overlay'
 import { harmony } from '../instruments/guitar'
 import { pads } from '../instruments/drums'
 import type it from './it'
+import { readLocal, writeLocal } from './storage'
 
 const node = (id: string) => document.getElementById(id)!
 const list = node('lesson') as HTMLSelectElement
 const progress = node('progress') as HTMLProgressElement
-const completed = new Set<string>()
+const saved = readLocal('lessons')
+const completed = new Set<string>(
+  Array.isArray(saved) ? saved.filter((s) => typeof s === 'string') : [],
+)
 let course: Course = 'theremin',
   t: typeof it,
   lang: 'it' | 'en'
@@ -119,6 +123,7 @@ export function checkLesson(now: number, sample: Sample, fx?: Values) {
     progress.value = exercise.index + exercise.fraction
     if (exercise.done) {
       completed.add(exercise.lesson.en.title + course)
+      writeLocal('lessons', [...completed])
       lessonsFor(course, t)
     }
   }

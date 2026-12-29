@@ -20,11 +20,28 @@
         >Manofonia</strong
       >
       <a id="download" hidden data-t="download"></a>
+      <button id="helpButton" data-t="quickHelp" aria-keyshortcuts="?"></button>
       <select id="language">
         <option value="it">Italiano</option>
         <option value="en">English</option>
       </select>
     </header>
+    <dialog id="helpDialog" aria-labelledby="helpTitle">
+      <h2 id="helpTitle" data-t="quickHelp"></h2>
+      <p data-t="shortcuts"></p>
+      <ol>
+        <li><b data-t="theremin"></b>: <span data-t="help"></span></li>
+        <li><b data-t="accordion"></b>: <span data-t="accHelp"></span></li>
+        <li><b data-t="piano"></b>: <span data-t="pianoHelp"></span></li>
+        <li><b data-t="guitar"></b>: <span data-t="guitarHelp"></span></li>
+        <li><b data-t="drums"></b>: <span data-t="drumHelp"></span></li>
+      </ol>
+      <p data-t="guide"></p>
+      <p class="fine" data-t="presetInfo"></p>
+      <form method="dialog">
+        <button data-t="closeHelp" autofocus></button>
+      </form>
+    </dialog>
     <main>
       <section id="welcome">
         <div class="intro">
@@ -239,6 +256,21 @@
             ><input type="checkbox" id="lefty" /><span data-t="lefty"></span
           ></label>
           <button id="calibrate" data-t="calibrate"></button>
+          <details id="presets">
+            <summary data-t="presets"></summary>
+            <p class="fine" data-t="presetInfo"></p>
+            <label for="slot" data-t="slot"></label>
+            <select id="slot">
+              <option>1</option>
+              <option>2</option>
+              <option>3</option>
+            </select>
+            <div class="row">
+              <button id="savePreset" data-t="save"></button
+              ><button id="loadPreset" data-t="load"></button>
+            </div>
+            <output id="presetStatus" role="status"></output>
+          </details>
           <button id="stop" data-t="stop"></button>
         </aside>
       </section>

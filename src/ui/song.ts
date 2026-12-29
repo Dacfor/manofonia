@@ -34,6 +34,9 @@ const rows = (Object.keys(defaults) as Effect[]).map((effect) => {
   const active = row.querySelector('input')!
   const choice = row.querySelector('select')!
   const amount = row.querySelector('input[type=range]') as HTMLInputElement
+  active.id = effect + 'Enabled'
+  choice.id = effect + 'Gesture'
+  amount.id = effect + 'Depth'
   for (const gesture of gestures) choice.add(new Option('', gesture))
   choice.value = defaults[effect]
   active.onchange = () => (choice.disabled = amount.disabled = !active.checked)
@@ -42,6 +45,13 @@ const rows = (Object.keys(defaults) as Effect[]).map((effect) => {
 })
 
 export const hasSong = () => !!track
+export function restoreTrackSettings() {
+  for (const { active, choice, amount } of rows)
+    choice.disabled = amount.disabled = !active.checked
+  track?.setLoop(input('loop').checked)
+  track?.setTempo(+input('bpm').value)
+  track?.setVolume(+input('trackVolume').value / 100)
+}
 export const inEffects = () => !!track && session.value === 'effects'
 export let liveEffects: Values | undefined
 export function lessonMappings() {

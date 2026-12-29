@@ -2,6 +2,7 @@ import './ui/style.css'
 import it from './ui/it'
 import en from './ui/en'
 import { Voice } from './audio/voice'
+import { initPreferences } from './ui/preferences'
 import { Guitar, harmony, drawGuitar } from './instruments/guitar'
 import { Drums, drawDrums, pads, padAt } from './instruments/drums'
 import {
@@ -34,6 +35,7 @@ import {
   toggleSong,
   liveEffects,
   lessonMappings,
+  restoreTrackSettings,
 } from './ui/song'
 import { Hand, acceptFrame, type Side } from './gestures/hands'
 import {
@@ -642,8 +644,16 @@ calibrate.onclick = () => {
   }, 5000)
 }
 el('mute').onclick = toggleMute
+const help = el<HTMLDialogElement>('helpDialog')
+el('helpButton').onclick = () => help.showModal()
 el('stop').onclick = () => stop()
 document.addEventListener('keydown', (e) => {
+  if (help.open) return
+  if (e.key === '?') {
+    e.preventDefault()
+    help.showModal()
+    return
+  }
   if (
     el('stage').hidden ||
     e.repeat ||
@@ -669,11 +679,11 @@ document.addEventListener('keydown', (e) => {
   if (['1', '2', '3', '4', '5'].includes(e.key) && !inEffects()) {
     e.preventDefault()
     instrument.selectedIndex = +e.key - 1
-    instrument.dispatchEvent(new Event('change'))
+    instrument.dispatchEvent(new Event('change', { bubbles: true }))
   }
   if (e.key.toLowerCase() === 'v') {
     e.preventDefault()
-    cycle()
+    el('nextStyle').click()
   }
   if (e.key.toLowerCase() === 'm') {
     e.preventDefault()
@@ -751,5 +761,14 @@ initRecord(
 language.value = navigator.language.toLowerCase().startsWith('it') ? 'it' : 'en'
 notes.forEach((name, i) => key.add(new Option(name, String(i))))
 translate()
+initPreferences(
+  () => t,
+  () => {
+    restoreTrackSettings()
+    instrument.dispatchEvent(new Event('change'))
+    cycleAt = performance.now() + 12000
+    translate()
+  },
+)
 void refresh()
 navigator.mediaDevices?.addEventListener('devicechange', refresh)

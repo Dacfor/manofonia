@@ -40,6 +40,38 @@ header select {
   border-radius: 24px;
   font-size: 14px;
 }
+#helpButton {
+  width: auto;
+  margin: 0 0 0 auto;
+  padding: 10px 14px;
+  border-radius: 22px;
+  font-size: 14px;
+}
+#helpDialog {
+  width: min(620px, 92vw);
+  max-height: 85vh;
+  border: 0;
+  border-radius: 18px;
+  padding: 24px;
+  color: var(--ink);
+  background: #f8f6ef;
+}
+#helpDialog::backdrop {
+  background: #091b21b3;
+}
+#helpDialog li {
+  line-height: 1.5;
+  margin: 8px 0;
+}
+#presetStatus {
+  display: block;
+  margin-top: 8px;
+  font-size: 14px;
+}
+#note {
+  font-size: clamp(16px, 1.8vw, 24px);
+  text-align: right;
+}
 section {
   display: grid;
   align-items: center;

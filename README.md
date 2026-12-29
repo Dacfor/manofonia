@@ -56,7 +56,11 @@ Scegli lo strumento sul palco in modalità Suona o usa i tasti **1**, **2**, **3
 - **3 · Aria-piano:** porta il centro del palmo su un tasto, poi fai il pinch. Una chiusura rapida suona più forte. Il tasto resta agganciato fino al rilascio, anche se sposti la mano. Prova due note contemporaneamente con le due mani.
 - **4 · Chitarra:** seleziona un accordo con l’altezza della sinistra, poi attraversa le corde con la destra in giù o in su. Una pennata più veloce è più forte. In modalità mancino i ruoli si scambiano. Cambia tonalità e prova i giri I–V–vi–IV oppure i–VI–III–VII in minore. Le sei corde sono sintetizzate senza campioni. Tre lezioni guidano dalla pennata al giro pop.
 
-Apri **Impara** per tre lezioni per ogni strumento e tre in modalità Effetti. Seleziona una lezione e premi Inizia lezione. Segui la sagoma e mantieni il bersaglio finché avanza la barra; ripeti le sequenze fino alla conferma automatica. I progressi restano nella pagina fino al ricaricamento. Le lezioni impostano temporaneamente Do maggiore o le assegnazioni predefinite degli effetti. Per queste ultime carica e riproduci un brano, preferibilmente con Ripeti attivo. Alla fine esci dalla lezione per recuperare le tue impostazioni.
+Apri **Impara** per tre lezioni per ogni strumento e tre in modalità Effetti. Seleziona una lezione e premi Inizia lezione. Segui la sagoma e mantieni il bersaglio finché avanza la barra; ripeti le sequenze fino alla conferma automatica. Le lezioni completate vengono ricordate in questo browser, se consentito. Le lezioni impostano temporaneamente Do maggiore o le assegnazioni predefinite degli effetti. Per queste ultime carica e riproduci un brano, preferibilmente con Ripeti attivo. Alla fine esci dalla lezione per recuperare le tue impostazioni.
+
+### Preset e guida rapida
+
+Premi **?** per la guida e **Esc** per chiuderla. Le impostazioni vengono ripristinate sullo stesso browser e indirizzo: lingua, strumento, tonalità, volumi, BPM, assegnazioni, grafica e opzioni di registrazione. In **Preset locali** scegli una delle tre posizioni e premi Salva o Richiama, fuori dalle lezioni e dalle registrazioni. Salva sostituisce il preset selezionato. Nessun file, identificativo della camera o permesso viene salvato. Se il browser blocca lo spazio locale, puoi ancora suonare.
 
 ### Il mio brano
 
@@ -127,7 +131,11 @@ Select an instrument in Perform mode or press **1**, **2**, **3**. For a pinch, 
 - **3 · Air piano:** center your palm on a key, then pinch. A faster pinch sounds louder. The key stays locked until release even when your hand moves sideways. Try two simultaneous notes using both hands.
 - **4 · Air guitar:** choose a chord with left hand height. Sweep your right palm down or up across the strings. Faster strokes are louder. Left-handed mode swaps roles. Choose a key and try I–V–vi–IV or minor i–VI–III–VII. Six strings are synthesized without samples. Three lessons cover strumming through a pop progression.
 
-Open **Learn** for three lessons per instrument and three in Effects mode. Pick a lesson and press Start lesson. Follow the hand outline and hold each target until the bar advances. Repeat the sequences until automatic confirmation. Progress lasts until page reload. Lessons temporarily select C major or the default effect mappings. For Effects, load and play your own track, preferably with Loop enabled. Exit the lesson to restore your settings.
+Open **Learn** for three lessons per instrument and three in Effects mode. Pick a lesson and press Start lesson. Follow the hand outline and hold each target until the bar advances. Repeat the sequences until automatic confirmation. Completed lessons are remembered in this browser when allowed. Lessons temporarily select C major or the default effect mappings. For Effects, load and play your own track, preferably with Loop enabled. Exit the lesson to restore your settings.
+
+### Presets and quick help
+
+Press **?** for help and **Esc** to close it. Language, instrument, tuning, volumes, BPM, mappings, visuals and recording options are restored in the same browser at the same address. In **Local presets**, choose one of three slots and Save or Load outside lessons and recordings. Saving replaces the selected preset. Files, camera IDs and permissions are never stored. Playback still works when browser storage is blocked.
 
 ### My track
 

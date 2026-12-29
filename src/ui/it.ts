@@ -1,4 +1,19 @@
 export default {
+  quickHelp: 'Guida rapida',
+  shortcuts:
+    '1–5: cambia strumento in Suona. Spazio: avvia o ferma il brano. M: silenzia tutto. R: registra o termina. V: cambia grafica. ?: guida. Esc: chiudi.',
+  closeHelp: 'Chiudi',
+  presets: 'Preset locali',
+  presetInfo:
+    'Le preferenze e le lezioni completate restano in questo browser, se consentito. Salva fino a tre configurazioni. Salvare nello stesso slot sostituisce il preset. I file non vengono memorizzati.',
+  slot: 'Posizione',
+  save: 'Salva',
+  load: 'Richiama',
+  saved: 'Preset salvato.',
+  loaded: 'Preset caricato.',
+  empty: 'Preset vuoto o non disponibile.',
+  storageError: 'Salvataggio non riuscito. Verifica i permessi del browser.',
+  presetBusy: 'Termina prima la lezione o la registrazione.',
   drums: 'Batteria',
   kick: 'Cassa',
   snare: 'Rullante',
