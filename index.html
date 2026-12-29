@@ -19,6 +19,7 @@
           /></svg
         >Manofonia</strong
       >
+      <a id="download" hidden data-t="download"></a>
       <select id="language">
         <option value="it">Italiano</option>
         <option value="en">English</option>
@@ -47,6 +48,26 @@
       </section>
       <section id="stage" hidden>
         <div>
+          <div class="row capture">
+            <button id="record" aria-keyshortcuts="R">
+              <span id="recordLabel"></span> <kbd>R</kbd>
+            </button>
+            <output id="elapsed"></output>
+            <label for="ratio" data-t="ratio"></label>
+            <select id="ratio">
+              <option value="portrait">9:16</option>
+              <option value="landscape">16:9</option>
+            </select>
+            <label class="row"
+              ><input id="guides" type="checkbox" /><span data-t="guides"></span
+            ></label>
+            <label class="row"
+              ><input id="hideCamera" type="checkbox" /><span
+                data-t="hideCamera"
+              ></span
+            ></label>
+          </div>
+          <output id="recordError" role="alert"></output>
           <div class="screen">
             <video muted playsinline></video>
             <div id="zone"></div>
@@ -55,6 +76,7 @@
             </div>
             <i id="Left" hidden></i><i id="Right" hidden></i>
             <output id="hint"></output>
+            <output id="counter" hidden></output>
           </div>
           <div class="stats">
             <span id="backend"></span><span id="fps"></span

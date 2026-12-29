@@ -1,4 +1,14 @@
 export default {
+  record: 'Record',
+  finish: 'Stop recording',
+  saving: 'Saving…',
+  cancel: 'Cancel',
+  ratio: 'Video format',
+  guides: 'Include guides and note',
+  hideCamera: 'Gestures only, no camera in video',
+  download: 'Download latest video',
+  recordError:
+    'Recording failed. Use an up-to-date Chrome or Edge and try a shorter clip.',
   song: 'My track',
   choose: 'Open MP3 or WAV',
   decoding: 'Reading file…',

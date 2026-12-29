@@ -1,4 +1,14 @@
 export default {
+  record: 'Registra',
+  finish: 'Ferma video',
+  saving: 'Salvataggio…',
+  cancel: 'Annulla',
+  ratio: 'Formato video',
+  guides: 'Includi guide e nota',
+  hideCamera: 'Solo gesti, senza webcam nel video',
+  download: 'Scarica ultimo video',
+  recordError:
+    'Registrazione non riuscita. Usa Chrome o Edge aggiornato e prova una clip più breve.',
   song: 'Il mio brano',
   choose: 'Apri MP3 o WAV',
   decoding: 'Lettura in corso…',

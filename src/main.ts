@@ -2,6 +2,7 @@ import './ui/style.css'
 import it from './ui/it'
 import en from './ui/en'
 import { Voice } from './audio/voice'
+import { initRecord, localizeRecord, finishRecording } from './ui/record'
 import {
   initSong,
   localizeSong,
@@ -116,6 +117,7 @@ function translate() {
   cameraList()
   show(status)
   localizeSong(t)
+  localizeRecord(t)
   labels()
 }
 function toggleMute() {
@@ -125,6 +127,7 @@ function toggleMute() {
   labels()
 }
 function stop(error?: Key) {
+  finishRecording()
   video.cancelVideoFrameCallback?.(callback)
   clearTimeout(watchdog)
   worker?.terminate()
@@ -355,20 +358,18 @@ document.addEventListener('keydown', (e) => {
     toggleSong()
     return
   }
-  if (
-    !el('stage').hidden &&
-    !e.repeat &&
-    !e.ctrlKey &&
-    !e.metaKey &&
-    !e.altKey &&
-    e.key.toLowerCase() === 'm'
-  ) {
+  if (e.key.toLowerCase() === 'r') {
+    e.preventDefault()
+    el('record').click()
+  }
+  if (e.key.toLowerCase() === 'm') {
     e.preventDefault()
     toggleMute()
   }
 })
 window.addEventListener('pagehide', () => stop())
 document.addEventListener('visibilitychange', () => {
+  if (document.hidden) finishRecording()
   if (document.hidden && worker && !muted) toggleMute()
 })
 mode.onchange = () => {
@@ -384,6 +385,19 @@ lefty.onchange = () => {
 }
 language.onchange = translate
 initSong(() => voice, labels)
+initRecord(
+  video,
+  () => voice,
+  () => {
+    const now = performance.now()
+    return {
+      area,
+      left: hands.Left.at(now),
+      right: hands.Right.at(now),
+      caption: el('title').textContent + '  ' + el('note').textContent,
+    }
+  },
+)
 language.value = navigator.language.toLowerCase().startsWith('it') ? 'it' : 'en'
 notes.forEach((name, i) => key.add(new Option(name, String(i))))
 translate()

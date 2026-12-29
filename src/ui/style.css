@@ -169,6 +169,58 @@ button:hover {
   gap: 4%;
   margin: 3vh auto;
 }
+.capture {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  margin-bottom: 10px;
+}
+.capture :is(label, button, select) {
+  margin: 0;
+  width: auto;
+  font-size: 14px;
+}
+.capture :is(button, select) {
+  padding: 8px 11px;
+}
+#record.running {
+  background: #ad3727;
+}
+#elapsed,
+#recordError {
+  color: #a43825;
+  font-weight: bold;
+}
+#elapsed:empty {
+  display: none;
+}
+#counter {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #11282760;
+  color: white;
+  font: bold 96px monospace;
+}
+#download {
+  margin-left: auto;
+  border-radius: 8px;
+  background: var(--mint);
+  padding: 10px 14px;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: bold;
+}
+@media (max-width: 580px) {
+  header {
+    flex-wrap: wrap;
+  }
+  #download {
+    order: 3;
+    width: 100%;
+    text-align: center;
+  }
+}
 .song {
   border-top: 1px solid #bcc9c0;
   margin-top: 15px;

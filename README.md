@@ -46,6 +46,13 @@ Se il tracking non parte, controlla `public/hand_landmarker.task` e riesegui `np
 3. In **Effetti** il theremin tace. Alza la destra per aprire il filtro, aprila per la risonanza. Alza la sinistra per il riverbero, allontana le mani per il delay, chiudi il pugno sinistro per ripetere un sedicesimo. Imposta 40–240 BPM o batti più volte il tempo. Il delay dura un quarto.
 4. Tieni entrambe le mani aperte e ferme per un secondo per ascoltare il brano originale. Muovile per riprendere. Puoi cambiare gesto, intensità massima e attivazione per ogni effetto. Prova anche a togliere le mani: gli effetti associati devono sparire senza scatti.
 
+### Registrazione video
+
+1. Scegli **9:16** (720×1280) o **16:9** (1280×720). Per tenere entrambe le mani nel video, l’immagine specchiata rimane intera, con margini scuri. I menu non vengono registrati. Puoi includere le guide oppure scegliere **Solo gesti**, che salva soltanto gli indicatori delle mani su sfondo scuro, senza riprendere la persona nel file. La webcam serve comunque al tracking.
+2. Premi **R** o **Registra**. Il conto alla rovescia dura tre secondi; ripremi per annullarlo. Il brano ha comandi separati: per includere l’inizio, premi Spazio appena compare il timer. Il file riceve il mix finale (M compreso), mai il microfono.
+3. Premi di nuovo R e scegli **Scarica ultimo video** in alto. MP4 se disponibile, altrimenti WebM. Restando nella scheda eviti che la registrazione termini in anticipo. Le clip restano in memoria: registrane una breve e salvala prima di ricaricare la pagina o sostituirla con un’altra.
+4. Prova entrambi i formati, controlla il sincronismo gesto-suono all’inizio e alla fine, poi verifica l’apertura sul telefono. Se la registrazione non funziona, prova Chrome o Edge aggiornato. Prima di pubblicare controlla i diritti sul brano.
+
 ## English
 
 Local two-hand theremin and gesture effects. No app account, uploads or microphone. Cloning requires access to the private repository. If you have the files already, open a terminal beside `package.json` and skip the first two lines.
@@ -82,6 +89,13 @@ If tracking fails, check `public/hand_landmarker.task` and rerun `npm ci` to pop
 2. **Perform** leaves the track dry. Set its key and scale to tune the theremin, or use free glide. The key does not transpose the file.
 3. **Effects** silences the theremin. Raise the right hand to open the filter, spread its fingers for resonance. Raise the left for reverb, widen hand distance for delay and close the left fist to repeat a sixteenth note. Enter 40–240 BPM or tap the beat several times. Delay uses quarter notes.
 4. Hold both hands open and still for one second for the original sound. Move to resume. Remap, limit or toggle individual effects. Remove a hand and check that its effects fade smoothly.
+
+### Video recording
+
+1. Pick **9:16** (720×1280) or **16:9** (1280×720). The full mirrored frame fits between dark margins to keep both hands visible. Menus are never captured. Choose optional guides or **Gestures only** to save hand markers on a dark background without a camera image. Tracking still requires the camera.
+2. Press **R** or **Record** for a three-second countdown. Press again to cancel. Playback is independent: press Space when the timer appears to include the start of your track. Recording uses the final mix (including M), never the microphone.
+3. Press R again and use **Download latest video** at the top. The browser tries MP4 first, then WebM. Keep the tab visible or capture stops. Clips stay in memory: record a short one and save it before reloading or replacing it with another.
+4. Check both orientations, gesture/audio sync at the start and end, and phone playback. Try an up-to-date Chrome or Edge if recording fails. Check music rights before posting.
 
 ## Verifiche / Checks
 
