@@ -52,6 +52,10 @@ Se il tracking non parte, controlla `public/hand_landmarker.task` e riesegui `np
 3. In **Effetti** il theremin tace. Alza la destra per aprire il filtro, aprila per la risonanza. Alza la sinistra per il riverbero, allontana le mani per il delay, chiudi il pugno sinistro per ripetere un sedicesimo. Imposta 40–240 BPM o batti più volte il tempo. Il delay dura un quarto.
 4. Tieni entrambe le mani aperte e ferme per un secondo per ascoltare il brano originale. Muovile per riprendere. Puoi cambiare gesto, intensità massima e attivazione per ogni effetto. Prova anche a togliere le mani: gli effetti associati devono sparire senza scatti.
 
+### Grafica
+
+Seleziona Scie, Particelle, Anello audio o Neon, oppure usa **V** per passare allo stile successivo. **Auto** ruota ogni 12 secondi. Gli stili seguono le mani e il mix audio, compaiono anche in registrazione e sono indipendenti da Mani e valori. Sotto 20 FPS si riducono scie, particelle e barre. Se necessario seleziona Spenta e disabilita Auto.
+
 ### Registrazione video
 
 1. Scegli **9:16** (720×1280) o **16:9** (1280×720). Per tenere entrambe le mani nel video, l’immagine specchiata rimane intera, con margini scuri. I menu non vengono registrati. Puoi includere le guide oppure scegliere **Solo gesti**, che salva soltanto gli indicatori delle mani su sfondo scuro, senza riprendere la persona nel file. La webcam serve comunque al tracking.
@@ -101,6 +105,10 @@ If tracking fails, check `public/hand_landmarker.task` and rerun `npm ci` to pop
 2. **Perform** leaves the track dry. Set its key and scale to tune the theremin, or use free glide. The key does not transpose the file.
 3. **Effects** silences the theremin. Raise the right hand to open the filter, spread its fingers for resonance. Raise the left for reverb, widen hand distance for delay and close the left fist to repeat a sixteenth note. Enter 40–240 BPM or tap the beat several times. Delay uses quarter notes.
 4. Hold both hands open and still for one second for the original sound. Move to resume. Remap, limit or toggle individual effects. Remove a hand and check that its effects fade smoothly.
+
+### Visuals
+
+Select Trails, Particles, Spectrum ring or Neon, or press **V** to cycle. **Auto** rotates every 12 seconds. Styles follow the hands and audio mix in live view and recordings independently of Hand overlay. Below 20 FPS trails, particles and spectrum bars are reduced. For minimum load, choose Off and disable Auto.
 
 ### Video recording
 

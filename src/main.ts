@@ -2,6 +2,7 @@ import './ui/style.css'
 import it from './ui/it'
 import en from './ui/en'
 import { Voice } from './audio/voice'
+import { Visuals, nextStyle, type Style } from './visuals/styles'
 import { drawHands, percent, type Labels } from './visuals/overlay'
 import { initRecord, localizeRecord, finishRecording } from './ui/record'
 import {
@@ -31,6 +32,19 @@ const el = <T extends HTMLElement = HTMLElement>(id: string) =>
 const select = (id: string) => el<HTMLSelectElement>(id)
 const video = document.querySelector('video')!
 const overlay = el<HTMLCanvasElement>('overlay')
+const style = select('style'),
+  autoStyle = el<HTMLInputElement>('autoStyle')
+let visual = new Visuals(),
+  lite = false,
+  cycleAt = 0
+function cycle(auto = false) {
+  style.value = nextStyle(style.value as Style, auto)
+  cycleAt = performance.now() + 12000
+}
+el('nextStyle').onclick = () => cycle()
+style.onchange = autoStyle.onchange = () => {
+  cycleAt = performance.now() + 12000
+}
 const showHands = el<HTMLInputElement>('showHands')
 let handLabels: Labels = { Left: [], Right: [] }
 let pen: CanvasRenderingContext2D | null = null
@@ -144,6 +158,7 @@ function stop(error?: Key) {
   stream?.getTracks().forEach((track) => track.stop())
   video.srcObject = null
   hands = { Left: new Hand(), Right: new Hand() }
+  visual = new Visuals()
   pen?.clearRect(0, 0, overlay.width, overlay.height)
   previous = sample = notice = undefined
   muted = calibrate.disabled = start.disabled = camera.disabled = false
@@ -156,12 +171,15 @@ function stop(error?: Key) {
 }
 
 function render(now: number, age: number) {
+  if (autoStyle.checked && now >= cycleAt) cycle(true)
   handLabels = { Left: [], Right: [] }
   perform(now, age)
   if (!pen && (hands.Left.at(now) || hands.Right.at(now)))
     pen = overlay.getContext('2d')
   if (pen) {
     pen.clearRect(0, 0, overlay.width, overlay.height)
+    if (voice && style.value !== 'off')
+      visual.draw(pen, style.value as Style, now, hands, voice.spectrum(), lite)
     if (showHands.checked) drawHands(pen, hands, now, handLabels)
   }
 }
@@ -282,6 +300,7 @@ function track() {
       el('stage').hidden = false
       el('latency').textContent = el('fps').textContent = '…'
       since = now
+      cycleAt = now + 12000
       render(now, 0)
     } else {
       for (const p of data.palms) hands[p.side].update(p, data.time)
@@ -300,7 +319,8 @@ function track() {
         const fps = Math.round((frames * 1000) / (now - since))
         el('fps').textContent = fps + ' FPS'
         el('latency').textContent = Math.round(latency / frames) + ' ms'
-        el('slow').hidden = fps >= 20
+        lite = fps < 20
+        el('slow').hidden = !lite
         since = now
         frames = latency = 0
       }
@@ -388,6 +408,10 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault()
     el('record').click()
   }
+  if (e.key.toLowerCase() === 'v') {
+    e.preventDefault()
+    cycle()
+  }
   if (e.key.toLowerCase() === 'm') {
     e.preventDefault()
     toggleMute()
@@ -421,7 +445,7 @@ initRecord(
       left: hands.Left.at(now),
       right: hands.Right.at(now),
       caption: el('title').textContent + '  ' + el('note').textContent,
-      overlay: showHands.checked ? overlay : undefined,
+      overlay: showHands.checked || style.value !== 'off' ? overlay : undefined,
     }
   },
 )

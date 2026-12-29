@@ -49,6 +49,24 @@
       <section id="stage" hidden>
         <div>
           <div class="row capture">
+            <label for="style" data-t="visual"></label>
+            <select id="style">
+              <option value="trails" data-t="trails"></option>
+              <option value="sparks" data-t="sparks"></option>
+              <option value="spectrum" data-t="spectrum"></option>
+              <option value="neon">Neon</option>
+              <option value="off" data-t="off"></option>
+            </select>
+            <button id="nextStyle" aria-keyshortcuts="V">
+              <span data-t="nextStyle"></span> <kbd>V</kbd>
+            </button>
+            <label class="row"
+              ><input type="checkbox" id="autoStyle" /><span
+                data-t="autoStyle"
+              ></span
+            ></label>
+          </div>
+          <div class="row capture">
             <label class="row"
               ><input type="checkbox" checked id="showHands" /><span
                 data-t="showHands"

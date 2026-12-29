@@ -1,4 +1,13 @@
 import { it, expect } from 'vitest'
+import { nextStyle, strength } from '../src/visuals/styles'
+
+it('cycles the four styles automatically but allows off manually', () => {
+  expect(nextStyle('neon', true)).toBe('trails')
+  expect(nextStyle('neon', false)).toBe('off')
+  expect(nextStyle('off', false)).toBe('trails')
+  expect(strength(new Uint8Array([255, 0, 0]))).toBe(0)
+  expect(strength(new Uint8Array([0, 0, 255]))).toBe(1)
+})
 import { mirrorJoints, Hand } from '../src/gestures/hands'
 import { bones, placeLabel, percent } from '../src/visuals/overlay'
 

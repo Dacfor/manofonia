@@ -1,4 +1,11 @@
 export default {
+  visual: 'Grafica',
+  trails: 'Scie',
+  sparks: 'Particelle',
+  spectrum: 'Anello audio',
+  off: 'Spenta',
+  nextStyle: 'Cambia stile',
+  autoStyle: 'Auto · 12 s',
   showHands: 'Mani e valori',
   noteName: 'Nota',
   record: 'Registra',

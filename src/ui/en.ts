@@ -1,4 +1,11 @@
 export default {
+  visual: 'Visuals',
+  trails: 'Trails',
+  sparks: 'Particles',
+  spectrum: 'Spectrum ring',
+  off: 'Off',
+  nextStyle: 'Next style',
+  autoStyle: 'Auto · 12 s',
   showHands: 'Hand overlay',
   noteName: 'Note',
   record: 'Record',

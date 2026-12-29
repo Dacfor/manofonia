@@ -84,6 +84,8 @@ it('renders both languages, permission errors, stage and keyboard mute', async (
   ready!()
   expect(get('stage').hidden).toBe(false)
   expect(get('hint').textContent).toBe(en.both)
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'v' }))
+  expect(get('style').value).toBe('sparks')
   document.dispatchEvent(new KeyboardEvent('keydown', { key: 'M' }))
   expect(get('muteLabel').textContent).toBe(en.unmute)
   change('language', 'it')

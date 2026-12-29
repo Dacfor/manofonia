@@ -7,6 +7,18 @@ export class Voice {
   private gain = this.context.createGain()
   readonly mix = this.context.createGain()
   readonly output = this.context.createGain()
+  private meter?: AnalyserNode
+  private bins = new Uint8Array(64)
+  spectrum() {
+    if (!this.meter) {
+      this.meter = this.context.createAnalyser()
+      this.meter.fftSize = 128
+      this.meter.smoothingTimeConstant = 0.62
+      this.output.connect(this.meter)
+    }
+    this.meter.getByteFrequencyData(this.bins)
+    return this.bins
+  }
   constructor() {
     this.gain.gain.value = 0
     const limiter = this.context.createDynamicsCompressor()
