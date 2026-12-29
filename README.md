@@ -47,6 +47,8 @@ Su dispositivi lenti il tempo di visibilità parte dall’arrivo del risultato, 
 
 ### Strumenti e lezioni
 
+**5 · Batteria:** da sinistra a destra, cassa, rullante, charleston e clap. Alza una mano sopra la linea e attraversala verso il basso sul pad scelto. La risalita non suona. La velocità regola l’intensità e le due mani sono indipendenti. Tre lezioni guidano dal primo colpo al ritmo completo.
+
 Scegli lo strumento sul palco in modalità Suona o usa i tasti **1**, **2**, **3**. Il pinch consiste nell’unire pollice e indice, poi separarli per rilasciare la nota. Tieni la mano rivolta verso la camera.
 
 - **1 · Theremin:** altezza e volume come nella prova sopra. Il glide libero è disponibile solo qui.
@@ -115,6 +117,8 @@ If tracking fails, check `public/hand_landmarker.task` and rerun `npm ci` to pop
 On slow devices the visibility timer starts when a result arrives, not when the frame was captured. A missing hand expires 150 ms after its last received detection. If the worker stalls, an independent audio clock imposes an adaptive 150–320 ms safety limit. Above that latency the sound may be intermittent.
 
 ### Instruments and lessons
+
+**5 · Air drums:** left to right, kick, snare, hi-hat and clap. Raise your palm above the line and strike down on your chosen pad. The return stroke is silent. Speed controls intensity and both hands work independently. Three lessons cover the first hit through a full groove.
 
 Select an instrument in Perform mode or press **1**, **2**, **3**. For a pinch, touch your thumb and index finger together, then separate them to release. Keep the palm facing the camera.
 

@@ -2,9 +2,10 @@ import type { Hand, Point, Side } from '../gestures/hands'
 import { MAX_HOLD } from '../gestures/hands'
 import { clamp, scales, height, notes, type Mode } from './theremin'
 
-export type Instrument = 'theremin' | 'accordion' | 'piano' | 'guitar'
+export type Instrument = 'theremin' | 'accordion' | 'piano' | 'guitar' | 'drums'
 export type Tone = { midi: number; gain: number; remainingMs: number }
 export type Sample = {
+  drums?: number[]
   strum?: number
   notes: number[]
   chord?: number

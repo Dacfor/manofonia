@@ -7,6 +7,7 @@ export type Lesson = (typeof lessons)[number]
 export const courseLessons = (course: Course) =>
   lessons.filter((item) => item.course === course)
 export type Target = {
+  drum?: number
   strum?: number
   note?: number
   volume?: number
@@ -19,6 +20,8 @@ export type Target = {
 export function targetOf(lesson: Lesson, index: number): Target {
   const step = lesson.steps[index % lesson.steps.length]
   switch (lesson.kind) {
+    case 'drum':
+      return { drum: step as number }
     case 'strum': {
       const [chord, strum] = step as number[]
       return { chord, strum }
@@ -40,6 +43,7 @@ export function targetOf(lesson: Lesson, index: number): Target {
   }
 }
 export function matches(goal: Target, sample: Sample, fx?: Values) {
+  if (goal.drum !== undefined) return !!sample.drums?.includes(goal.drum)
   if (goal.strum)
     return sample.strum === goal.strum && sample.chord === goal.chord
   if (goal.effect)

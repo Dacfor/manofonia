@@ -2,6 +2,45 @@ import { it, expect } from 'vitest'
 import { Crossing } from '../src/instruments/strikes'
 import { fretAt, harmony, Guitar } from '../src/instruments/guitar'
 import { Hand } from '../src/gestures/hands'
+import { Drums, padAt } from '../src/instruments/drums'
+
+it('uses all four zones, clamps boundaries and ignores the upstroke', () => {
+  expect([-0.01, 0.25, 0.5, 0.75, 1.1].map(padAt)).toEqual([
+    'kick',
+    'snare',
+    'hat',
+    'clap',
+    'clap',
+  ])
+  const gate = new Crossing(true)
+  expect(gate.read(0.8, 0)).toBeUndefined()
+  expect(gate.read(0.2, 130)).toBeUndefined()
+  expect(gate.read(0.73, 195)?.direction).toBe(1)
+  expect(gate.read(0.75, 296)).toBeUndefined()
+})
+it('allows simultaneous hits and releases the pad highlights', () => {
+  const kit = new Drums()
+  for (const side of ['Left', 'Right'] as const) {
+    const hand = new Hand(),
+      x = side === 'Left' ? 0.2 : 0.8
+    hand.update({ x, y: 0.2 }, 0)
+    expect(kit.play(hand, side, 0)).toBeUndefined()
+    hand.update({ x, y: 0.85 }, 120)
+    expect(kit.play(hand, side, 120)?.pad).toBe(
+      side === 'Left' ? 'kick' : 'clap',
+    )
+    expect(kit.play(hand, side, 122)).toBeUndefined()
+  }
+  expect(kit.active(150)).toEqual(['kick', 'clap'])
+  expect(kit.active(300)).toEqual([])
+})
+it('credits downward hits only on the requested drum', () => {
+  const lesson = new Exercise(courseLessons('drums')[0])
+  lesson.observe(100, { notes: [], drums: [1] })
+  expect(lesson.index).toBe(0)
+  lesson.observe(200, { notes: [], drums: [0] })
+  expect(lesson.index).toBe(1)
+})
 import { stringWave } from '../src/audio/pluck'
 import { Exercise, courseLessons } from '../src/lessons/engine'
 

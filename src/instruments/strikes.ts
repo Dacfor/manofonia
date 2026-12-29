@@ -3,6 +3,7 @@ import { clamp } from './theremin'
 
 export type Stroke = { direction: 1 | -1; velocity: number }
 export class Crossing {
+  constructor(private downwardOnly = false) {}
   private armed?: { y: number; time: number }
   private hit = -Infinity
   read(y: number | undefined, time: number, line = 0.5): Stroke | undefined {
@@ -16,6 +17,7 @@ export class Crossing {
     this.armed = { y, time }
     if (
       !last ||
+      (this.downwardOnly && y < line) ||
       (last.y - line) * (y - line) >= 0 ||
       time - last.time > MAX_HOLD ||
       time - this.hit < 95

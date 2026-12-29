@@ -1,6 +1,7 @@
 import { smooth } from './track'
 import { Ensemble } from './ensemble'
 import { Strings } from './pluck'
+import { Percussion } from './percussion'
 import type { Tone } from '../instruments/keys'
 
 export class Voice {
@@ -16,6 +17,7 @@ export class Voice {
   private oscillator = this.context.createOscillator()
   private gain = this.context.createGain()
   readonly mix = this.context.createGain()
+  readonly drums = new Percussion(this.context, this.mix)
   readonly strings = new Strings(this.context, this.mix)
   readonly output = this.context.createGain()
   private meter?: AnalyserNode

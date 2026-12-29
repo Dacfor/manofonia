@@ -8,6 +8,7 @@ import { nameOf, chordNames, type Sample } from '../instruments/keys'
 import type { Values } from '../gestures/effects'
 import { percent } from '../visuals/overlay'
 import { harmony } from '../instruments/guitar'
+import { pads } from '../instruments/drums'
 import type it from './it'
 
 const node = (id: string) => document.getElementById(id)!
@@ -37,6 +38,7 @@ export function endLesson() {
 }
 
 function text(goal: Target) {
+  if (goal.drum !== undefined) return t[pads[goal.drum]] + ' ↓'
   if (goal.strum)
     return harmony(0, false)[goal.chord!].name + (goal.strum > 0 ? ' ↓' : ' ↑')
   if (goal.note !== undefined)

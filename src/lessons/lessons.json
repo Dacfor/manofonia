@@ -1,5 +1,47 @@
 [
   {
+    "course": "drums",
+    "it": {
+      "title": "Il primo colpo",
+      "guide": "Attraversa la linea della cassa verso il basso. Risali per preparare il colpo successivo."
+    },
+    "en": {
+      "title": "First hit",
+      "guide": "Strike down across the kick line. Raise your palm to prepare the next hit."
+    },
+    "kind": "drum",
+    "steps": [0, 0, 0, 0],
+    "hold": 0
+  },
+  {
+    "course": "drums",
+    "it": {
+      "title": "Cassa e rullante",
+      "guide": "Alterna i primi due pad con colpi regolari."
+    },
+    "en": {
+      "title": "Kick and snare",
+      "guide": "Alternate the first two pads with steady strokes."
+    },
+    "kind": "drum",
+    "steps": [0, 1, 0, 1, 0, 0, 1, 1],
+    "hold": 0
+  },
+  {
+    "course": "drums",
+    "it": {
+      "title": "Ritmo completo",
+      "guide": "Aggiungi il charleston tra i colpi e chiudi la sequenza con il clap."
+    },
+    "en": {
+      "title": "Full groove",
+      "guide": "Add hi-hat between hits and finish the pattern with a clap."
+    },
+    "kind": "drum",
+    "steps": [0, 2, 1, 2, 0, 2, 1, 3],
+    "hold": 0
+  },
+  {
     "course": "guitar",
     "it": {
       "title": "La pennata",

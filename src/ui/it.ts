@@ -1,4 +1,12 @@
 export default {
+  drums: 'Batteria',
+  kick: 'Cassa',
+  snare: 'Rullante',
+  hat: 'Charleston',
+  clap: 'Clap',
+  hit: 'Colpo',
+  drumHelp:
+    'Alza un palmo sopra la linea e colpisci verso il basso nella zona scelta. Usa entrambe le mani per colpi simultanei. La velocità regola il volume.',
   guitar: 'Chitarra',
   strum: 'Pennata',
   guitarHelp:

@@ -3,7 +3,7 @@ import it from './ui/it'
 import en from './ui/en'
 import { Voice } from './audio/voice'
 import { Guitar, harmony, drawGuitar } from './instruments/guitar'
-let guitar = new Guitar()
+import { Drums, drawDrums, pads, padAt } from './instruments/drums'
 import {
   Keys,
   keyboard,
@@ -56,6 +56,8 @@ const instrument = select('instrument')
 const easy = el<HTMLInputElement>('easy')
 const keybed = el<HTMLCanvasElement>('keybed')
 let keyboardState = new Keys()
+let guitar = new Guitar(),
+  drums = new Drums()
 let performanceData: Sample = { notes: [] }
 let lessonLock = false
 let lastBed = ''
@@ -146,6 +148,7 @@ function show(key?: Key) {
 }
 function labels() {
   const effect = inEffects(),
+    percussion = kind() === 'drums',
     strings = kind() === 'guitar',
     accordion = kind() === 'accordion',
     piano = kind() === 'piano'
@@ -153,8 +156,9 @@ function labels() {
   key.disabled = lessonLock || (mode.value === 'free' && !hasSong())
   el<HTMLInputElement>('master').disabled = effect
   instrument.disabled = effect
-  mode.disabled = effect || lessonLock
-  lefty.disabled = effect || piano
+  mode.disabled = effect || lessonLock || percussion
+  lefty.disabled = effect || piano || percussion
+  if (percussion && !effect) key.disabled = true
   mode.options[0].disabled = kind() !== 'theremin'
   mode.options[3].disabled = strings
   el('zone').hidden = !effect && kind() !== 'theremin'
@@ -163,6 +167,7 @@ function labels() {
   el('keyHelp').hidden = effect || kind() === 'theremin'
   el('keyHelp').textContent = piano ? t.pianoHelp : t.accHelp + ' ' + t.reverse
   if (strings) el('keyHelp').textContent = t.guitarHelp + ' ' + t.reverse
+  if (percussion) el('keyHelp').textContent = t.drumHelp
   el('title').textContent = effect ? t.effects : t[kind()]
   el('left').textContent = t.left + ' · ' + (lefty.checked ? t.pitch : t.volume)
   el('right').textContent =
@@ -176,6 +181,10 @@ function labels() {
   if (piano) {
     el('left').textContent = t.left + ' · ' + t.press
     el('right').textContent = t.right + ' · ' + t.press
+  }
+  if (percussion) {
+    el('left').textContent = t.left + ' · ' + t.hit
+    el('right').textContent = t.right + ' · ' + t.hit
   }
   if (strings) {
     el('left').textContent =
@@ -230,6 +239,7 @@ function stop(error?: Key) {
   endLesson()
   keyboardState = new Keys()
   guitar = new Guitar()
+  drums = new Drums()
   finishRecording()
   video.cancelVideoFrameCallback?.(callback)
   clearTimeout(watchdog)
@@ -273,13 +283,18 @@ function render(now: number) {
       goal?.note,
       goal?.volume,
       goal?.chord,
+      goal?.drum,
+      language.value,
+      ...drums.active(now),
       lefty.checked,
       guitar.fret,
       ...performanceData.notes,
     ].join(':')
     if (stamp !== lastBed) {
       const ctx = keybed.getContext('2d')
-      if (ctx && kind() === 'guitar')
+      if (ctx && kind() === 'drums')
+        drawDrums(ctx, t, drums.active(now), goal?.drum)
+      else if (ctx && kind() === 'guitar')
         drawGuitar(
           ctx,
           lefty.checked,
@@ -344,6 +359,38 @@ function perform(now: number) {
           : ''
     previous = undefined
     el('note').textContent = ''
+    return
+  }
+  if (kind() === 'drums' && !sample) {
+    const hits: number[] = []
+    for (const side of ['Left', 'Right'] as const) {
+      const hand = hands[side],
+        p = hand.at(now),
+        hit = drums.play(hand, side, now)
+      if (hit) {
+        hits.push(pads.indexOf(hit.pad))
+        if (!muted)
+          voice?.drums.hit(
+            hit.pad,
+            (hit.velocity * +el<HTMLInputElement>('master').value) / 100,
+          )
+      }
+      const last = drums.last[side]
+      if (p)
+        handLabels[side] = [
+          last && now - last.time < 350
+            ? t[last.pad] + '  ' + percent(last.velocity)
+            : t[padAt(p.x)] + ' ↓',
+        ]
+    }
+    performanceData.drums = hits
+    el('note').textContent =
+      drums
+        .active(now)
+        .map((p) => t[p])
+        .join(' + ') || '·'
+    if (!notice || noticeUntil <= now)
+      el('hint').textContent = left || right ? '' : t.noKeys
     return
   }
   if (kind() === 'guitar' && !sample) {
@@ -619,7 +666,7 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault()
     el('record').click()
   }
-  if (['1', '2', '3', '4'].includes(e.key) && !inEffects()) {
+  if (['1', '2', '3', '4', '5'].includes(e.key) && !inEffects()) {
     e.preventDefault()
     instrument.selectedIndex = +e.key - 1
     instrument.dispatchEvent(new Event('change'))
@@ -656,12 +703,14 @@ instrument.onchange = () => {
   voice?.silence()
   keyboardState = new Keys()
   guitar = new Guitar()
+  drums = new Drums()
   if (kind() === 'guitar' && mode.value === 'pentatonic') mode.value = 'major'
   previous = undefined
   if (kind() !== 'theremin' && mode.value === 'free') mode.value = 'major'
   labels()
 }
 initLessons((course, auto) => {
+  if (course === 'drums') return () => {}
   if (course === 'effects') return lessonMappings()
   const original = { mode: mode.value, key: key.value, easy: easy.checked }
   mode.value = 'major'

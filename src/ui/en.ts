@@ -1,4 +1,12 @@
 export default {
+  drums: 'Air drums',
+  kick: 'Kick',
+  snare: 'Snare',
+  hat: 'Hi-hat',
+  clap: 'Clap',
+  hit: 'Hit',
+  drumHelp:
+    'Raise your palm above the line, then strike down through the chosen pad. Use both hands for simultaneous hits. Speed controls volume.',
   guitar: 'Air guitar',
   strum: 'Strum',
   guitarHelp:
