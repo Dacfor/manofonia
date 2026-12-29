@@ -61,10 +61,55 @@
             ><span><span data-t="latency"></span> <b id="latency"></b></span>
           </div>
           <p id="slow" hidden data-t="slow"></p>
+          <div class="song">
+            <div class="row">
+              <h3 data-t="song"></h3>
+              <button id="choose" data-t="choose"></button>
+              <input
+                hidden
+                type="file"
+                id="file"
+                accept=".mp3,.wav,audio/mpeg,audio/wav"
+              />
+            </div>
+            <output id="fileStatus" role="status"></output>
+            <div id="transport" hidden>
+              <div class="row">
+                <b id="filename"></b><output id="time"></output>
+              </div>
+              <div class="waveform">
+                <canvas id="waveform" width="800" height="56"></canvas>
+                <div id="cursor"></div>
+              </div>
+              <div class="row wrap">
+                <button id="play" aria-keyshortcuts="Space"></button>
+                <label class="row"
+                  ><input type="checkbox" id="loop" /><span data-t="loop"></span
+                ></label>
+                <label for="trackVolume" data-t="trackVolume"></label
+                ><input type="range" id="trackVolume" value="55" />
+              </div>
+              <div class="row wrap">
+                <label for="bpm">BPM</label
+                ><input type="number" min="40" max="240" id="bpm" value="120" />
+                <button id="tap" data-t="tap"></button>
+                <label for="session" data-t="session"></label>
+                <select id="session">
+                  <option value="instrument" data-t="instrument"></option>
+                  <option value="effects" data-t="effects"></option>
+                </select>
+              </div>
+              <details id="mapping" hidden>
+                <summary data-t="assign"></summary>
+                <p class="fine" data-t="guide"></p>
+                <div id="routes"></div>
+              </details>
+            </div>
+          </div>
         </div>
         <aside>
           <div class="row">
-            <h2>Theremin</h2>
+            <h2 id="title">Theremin</h2>
             <output id="note">·</output>
           </div>
           <button id="mute" aria-keyshortcuts="M">

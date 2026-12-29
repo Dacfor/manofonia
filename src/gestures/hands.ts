@@ -1,6 +1,6 @@
 export type Side = 'Left' | 'Right'
 export type Point = { x: number; y: number }
-export type Palm = Point & { side: Side }
+export type Palm = Point & { side: Side; open?: number }
 export const HOLD = 150
 
 // Inference sees the original camera image, so x is mirrored for the stage.
@@ -40,16 +40,21 @@ export class OneEuro {
 }
 
 export class Hand {
+  private spread = new OneEuro()
   private x = new OneEuro()
   private y = new OneEuro()
   private last = -Infinity
   get lastSeen() {
     return this.last
   }
-  private point?: Point
-  update(palm: Point, time: number) {
+  private point?: Point & { open: number }
+  update(palm: Point & { open?: number }, time: number) {
     this.last = time
-    this.point = { x: this.x.step(palm.x, time), y: this.y.step(palm.y, time) }
+    this.point = {
+      x: this.x.step(palm.x, time),
+      y: this.y.step(palm.y, time),
+      open: this.spread.step(palm.open ?? 0, time),
+    }
   }
   at(time: number) {
     return time - this.last <= HOLD ? this.point : undefined

@@ -51,9 +51,19 @@ it('renders both languages, permission errors, stage and keyboard mute', async (
           stop: vi.fn(),
         }
       }
+      createDynamicsCompressor() {
+        return {
+          threshold: {},
+          ratio: {},
+          attack: {},
+          release: {},
+          knee: {},
+          connect: (node: unknown) => node,
+        }
+      }
       createGain() {
         return {
-          connect: vi.fn(),
+          connect: (node: unknown) => node,
           gain: { cancelAndHoldAtTime: vi.fn(), setTargetAtTime: vi.fn() },
         }
       }

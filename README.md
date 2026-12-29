@@ -2,7 +2,7 @@
 
 ## Italiano
 
-Fase 1: theremin per due mani, in locale. Nessun account nell’app, nessun upload, nessun microfono. Il progetto è privato: per clonarlo occorre accesso al repository. Se hai già i file, apri un terminale nella cartella con `package.json` e salta le prime due righe.
+Theremin ed effetti a gesti, in locale. Nessun account nell’app, nessun upload, nessun microfono. Il progetto è privato: per clonarlo occorre accesso al repository. Se hai già i file, apri un terminale nella cartella con `package.json` e salta le prime due righe.
 
 ### Avvio
 
@@ -39,9 +39,16 @@ Apri [localhost:5173](http://localhost:5173/) o l’indirizzo Local indicato da 
 
 Se il tracking non parte, controlla `public/hand_landmarker.task` e riesegui `npm ci` (prepara `public/wasm`). Chiudi altri programmi che usano la camera. Se necessario verifica il permesso camera sia nel sistema sia nel sito. Per il suono controlla anche l’uscita audio e che la scheda non sia silenziata.
 
+### Il mio brano
+
+1. Dal palco apri un MP3 o WAV locale. Sotto il video compaiono forma d’onda, durata e comandi. Usa Riproduci/Ferma o Spazio (fuori dai campi), Ripeti e i due volumi indipendenti. M silenzia tutto senza fermare il tempo. Uscendo dal palco il file viene rilasciato.
+2. In **Suona** il brano non riceve effetti. Seleziona una scala e la tonalità del brano per accordare il theremin, oppure glide libero. La tonalità non traspone il file.
+3. In **Effetti** il theremin tace. Alza la destra per aprire il filtro, aprila per la risonanza. Alza la sinistra per il riverbero, allontana le mani per il delay, chiudi il pugno sinistro per ripetere un sedicesimo. Imposta 40–240 BPM o batti più volte il tempo. Il delay dura un quarto.
+4. Tieni entrambe le mani aperte e ferme per un secondo per ascoltare il brano originale. Muovile per riprendere. Puoi cambiare gesto, intensità massima e attivazione per ogni effetto. Prova anche a togliere le mani: gli effetti associati devono sparire senza scatti.
+
 ## English
 
-Phase 1 is a local two-hand theremin. No app account, uploads or microphone. Cloning requires access to the private repository. If you have the files already, open a terminal beside `package.json` and skip the first two lines.
+Local two-hand theremin and gesture effects. No app account, uploads or microphone. Cloning requires access to the private repository. If you have the files already, open a terminal beside `package.json` and skip the first two lines.
 
 ### Start
 
@@ -68,6 +75,13 @@ Open [localhost:5173](http://localhost:5173/) or the Local URL printed by Vite, 
 6. Note OS, browser, GPU/CPU, FPS and latency. Target: 30 FPS. The ms readout measures frame preparation and inference only, excluding sensor and audio output. The end-to-end target is under 100 ms.
 
 If tracking fails, check `public/hand_landmarker.task` and rerun `npm ci` to populate `public/wasm`. Close other camera apps and check both system and site permissions. Check audio output and tab mute settings if silent.
+
+### My track
+
+1. Open a local MP3 or WAV on the stage. Below the video, check the waveform and duration. Use Play/Stop or Space outside form fields, Loop and independent volume sliders. M mutes both without stopping playback. Leaving the stage releases the track.
+2. **Perform** leaves the track dry. Set its key and scale to tune the theremin, or use free glide. The key does not transpose the file.
+3. **Effects** silences the theremin. Raise the right hand to open the filter, spread its fingers for resonance. Raise the left for reverb, widen hand distance for delay and close the left fist to repeat a sixteenth note. Enter 40–240 BPM or tap the beat several times. Delay uses quarter notes.
+4. Hold both hands open and still for one second for the original sound. Move to resume. Remap, limit or toggle individual effects. Remove a hand and check that its effects fade smoothly.
 
 ## Verifiche / Checks
 

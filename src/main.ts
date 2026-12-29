@@ -2,6 +2,15 @@ import './ui/style.css'
 import it from './ui/it'
 import en from './ui/en'
 import { Voice } from './audio/voice'
+import {
+  initSong,
+  localizeSong,
+  hasSong,
+  inEffects,
+  gesturesToTrack,
+  closeSong,
+  toggleSong,
+} from './ui/song'
 import { Hand, type Side } from './gestures/hands'
 import {
   pitch,
@@ -81,9 +90,19 @@ function show(key?: Key) {
   el('status').textContent = key ? t[key] : ''
 }
 function labels() {
+  key.disabled = mode.value === 'free' && !hasSong()
+  mode.disabled =
+    lefty.disabled =
+    el<HTMLInputElement>('master').disabled =
+      inEffects()
+  el('title').textContent = inEffects() ? t.effects : 'Theremin'
   el('left').textContent = t.left + ' · ' + (lefty.checked ? t.pitch : t.volume)
   el('right').textContent =
     t.right + ' · ' + (lefty.checked ? t.volume : t.pitch)
+  if (inEffects()) {
+    el('left').textContent = t.left
+    el('right').textContent = t.right
+  }
   el('muteLabel').textContent = muted ? t.unmute : t.mute
   el('mute').setAttribute('aria-pressed', String(muted))
 }
@@ -96,10 +115,12 @@ function translate() {
     .forEach((node) => (node.textContent = t[node.dataset.t as Key]))
   cameraList()
   show(status)
+  localizeSong(t)
   labels()
 }
 function toggleMute() {
   muted = !muted
+  voice?.mute(muted)
   if (muted) voice?.silence()
   labels()
 }
@@ -108,6 +129,7 @@ function stop(error?: Key) {
   clearTimeout(watchdog)
   worker?.terminate()
   worker = undefined
+  closeSong()
   voice?.close()
   voice = undefined
   const stream = video.srcObject as MediaStream | null
@@ -150,6 +172,18 @@ function render(now: number, age: number) {
       : !left || !right
         ? t.both
         : ''
+  if (inEffects()) {
+    const reset = gesturesToTrack(hands, now, area, !!sample)
+    if (!sample)
+      el('hint').textContent = reset
+        ? t.original
+        : !left && !right
+          ? t.both
+          : ''
+    previous = undefined
+    el('note').textContent = ''
+    return
+  }
   if (!left || !right || sample) {
     previous = undefined
     el('note').textContent = '·'
@@ -304,6 +338,24 @@ el('mute').onclick = toggleMute
 el('stop').onclick = () => stop()
 document.addEventListener('keydown', (e) => {
   if (
+    el('stage').hidden ||
+    e.repeat ||
+    e.ctrlKey ||
+    e.metaKey ||
+    e.altKey ||
+    (e.target as HTMLElement)?.matches?.('input[type=number]')
+  )
+    return
+  if (
+    e.code === 'Space' &&
+    hasSong() &&
+    !(e.target as HTMLElement)?.matches?.('select,input,summary')
+  ) {
+    e.preventDefault()
+    toggleSong()
+    return
+  }
+  if (
     !el('stage').hidden &&
     !e.repeat &&
     !e.ctrlKey &&
@@ -320,7 +372,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && worker && !muted) toggleMute()
 })
 mode.onchange = () => {
-  key.disabled = mode.value === 'free'
+  labels()
   previous = undefined
 }
 key.onchange = () => {
@@ -331,6 +383,7 @@ lefty.onchange = () => {
   labels()
 }
 language.onchange = translate
+initSong(() => voice, labels)
 language.value = navigator.language.toLowerCase().startsWith('it') ? 'it' : 'en'
 notes.forEach((name, i) => key.add(new Option(name, String(i))))
 translate()

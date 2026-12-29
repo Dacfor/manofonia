@@ -1,13 +1,29 @@
 import { HOLD } from '../gestures/hands'
+import { smooth } from './track'
 
 export class Voice {
   readonly context = new AudioContext({ latencyHint: 'interactive' })
   private oscillator = this.context.createOscillator()
   private gain = this.context.createGain()
+  readonly mix = this.context.createGain()
+  readonly output = this.context.createGain()
   constructor() {
     this.gain.gain.value = 0
-    this.oscillator.connect(this.gain).connect(this.context.destination)
+    const limiter = this.context.createDynamicsCompressor()
+    limiter.threshold.value = -5
+    limiter.knee.value = 2
+    limiter.ratio.value = 20
+    limiter.attack.value = 0.003
+    limiter.release.value = 0.12
+    this.oscillator.connect(this.gain).connect(this.mix)
+    this.mix
+      .connect(limiter)
+      .connect(this.output)
+      .connect(this.context.destination)
     this.oscillator.start()
+  }
+  mute(value: boolean) {
+    smooth(this.output.gain, value ? 0 : 1, this.context.currentTime, 0.005)
   }
   play(hz: number, level: number, age: number) {
     const now = this.context.currentTime

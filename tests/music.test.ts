@@ -22,7 +22,7 @@ it('retains only short gaps, then resets the filter', () => {
   expect(hand.at(200)).toBeDefined()
   expect(hand.at(201)).toBeUndefined()
   hand.update({ x: 1, y: 1 }, 205)
-  expect(hand.at(206)).toEqual({ x: 1, y: 1 })
+  expect(hand.at(206)).toEqual({ x: 1, y: 1, open: 0 })
 })
 it('damps jitter but reacts faster to a large movement', () => {
   const small = new OneEuro(),

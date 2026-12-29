@@ -1,5 +1,6 @@
 import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision'
 import { mirrorPalm, type Palm } from '../gestures/hands'
+import { openness } from '../gestures/effects'
 
 type Backend = 'GPU' | 'CPU'
 export type Reply =
@@ -40,7 +41,9 @@ async function create(delegate: Backend) {
 }
 
 async function init() {
-  const response = await fetch(import.meta.env.BASE_URL + 'hand_landmarker.task')
+  const response = await fetch(
+    import.meta.env.BASE_URL + 'hand_landmarker.task',
+  )
   if (!response.ok) throw Error()
   model = await response.arrayBuffer()
   try {
@@ -70,9 +73,11 @@ self.onmessage = async ({
       await create('CPU')
       result = detector.detectForVideo(bitmap, time)
     }
-    const palms = result.landmarks.map((points, i) =>
-      mirrorPalm(points, result.handedness[i][0].categoryName),
-    )
+    const palms = result.landmarks.map((points, i) => {
+      const palm = mirrorPalm(points, result.handedness[i][0].categoryName)
+      palm.open = openness(points, { x: 1 - palm.x, y: palm.y })
+      return palm
+    })
     send({ type: 'frame', time, palms, backend })
   } catch {
     send({ type: 'error' })
