@@ -1,5 +1,10 @@
 {
   "name": "manofonia",
+  "description": "Play five virtual instruments and control audio effects with webcam hand gestures in the browser.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Dacfor/manofonia.git"
+  },
   "private": true,
   "license": "MIT",
   "type": "module",
