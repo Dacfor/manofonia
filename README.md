@@ -28,6 +28,10 @@ npm run dev
 
 Apri [localhost:5173](http://localhost:5173/) o l’indirizzo Local indicato da Vite. Non aprire index.html direttamente. In seguito basta `npm run dev`. Ctrl+C arresta il server locale.
 
+### Prova dal telefono
+
+Computer e telefono sulla stessa rete Wi-Fi: esegui `npm run dev:phone`, consenti l’accesso alla rete privata se Windows lo chiede e apri sul telefono l’indirizzo `https://…:5173` indicato come Network. Il certificato è autofirmato: accetta l’avviso solo per questo indirizzo del tuo computer. Ferma il server con Ctrl+C a fine prova.
+
 ### Prova con webcam e altoparlanti
 
 1. Parti a volume basso. Scegli la camera e premi **Inizia**. Consenti l’accesso. Se il browser nasconde i nomi, entra con quella predefinita, esci dal palco e scegli dall’elenco aggiornato.
@@ -71,6 +75,10 @@ npm run dev
 ```
 
 Open [localhost:5173](http://localhost:5173/) or the Local URL printed by Vite, not index.html directly. On subsequent runs use just `npm run dev`. Ctrl+C stops the local server.
+
+### Testing on a phone
+
+With computer and phone on the same Wi-Fi, run `npm run dev:phone`, allow private network access if Windows asks, and open the `https://…:5173` Network address on the phone. The certificate is self-signed: accept the warning only for your own computer. Stop the server with Ctrl+C when done.
 
 ### Check with a real camera and speakers
 
