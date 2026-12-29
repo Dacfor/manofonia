@@ -3,7 +3,8 @@ export type Point = { x: number; y: number }
 export type Palm = Point & { side: Side }
 export const HOLD = 150
 
-// Inference sees the original camera image. MediaPipe labels assume selfie input.
+// Inference sees the original camera image, so x is mirrored for the stage.
+// The label already names the user's physical hand: checked on a real webcam.
 export function mirrorPalm(points: Point[], label: string): Palm {
   const joints = [0, 5, 9, 13, 17]
   const mean = (axis: keyof Point) =>
@@ -11,7 +12,7 @@ export function mirrorPalm(points: Point[], label: string): Palm {
   return {
     x: 1 - mean('x'),
     y: mean('y'),
-    side: label === 'Left' ? 'Right' : 'Left',
+    side: label === 'Left' ? 'Left' : 'Right',
   }
 }
 

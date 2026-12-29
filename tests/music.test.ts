@@ -11,8 +11,8 @@ import { cameraError } from '../src/tracking/camera'
 it('mirrors palm coordinates and corrects selfie labels exactly once', () => {
   const points = Array.from({ length: 21 }, () => ({ x: 0.25, y: 0.5 }))
   points[8].x = 1
-  expect(mirrorPalm(points, 'Left')).toEqual({ side: 'Right', x: 0.75, y: 0.5 })
-  expect(mirrorPalm(points, 'Right').side).toBe('Left')
+  expect(mirrorPalm(points, 'Left')).toEqual({ side: 'Left', x: 0.75, y: 0.5 })
+  expect(mirrorPalm(points, 'Right').side).toBe('Right')
   expect(pitchSide(false)).toBe('Right')
   expect(pitchSide(true)).toBe('Left')
 })
