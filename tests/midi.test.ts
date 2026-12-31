@@ -43,16 +43,17 @@ it('bends a single held theremin note in both directions, releases and recentres
     bytes(m.play({ kind: 'theremin', pitch, volume, glide }, 0))
   expect(play(60)).toEqual([
     [176, 11, 64],
-    [144, 60, 127],
+    [144, 60, 64],
   ])
   expect(play(61)).toEqual([[224, 0, 96]])
   expect(play(61.00001)).toEqual([])
   expect(play(58)).toEqual([[224, 0, 0]])
   expect(play(62)).toEqual([[224, 127, 127]])
-  expect(play(62.25)).toEqual([
+  expect(play(62, 22 / 127)).toEqual([[176, 11, 22]])
+  expect(play(62.25, 22 / 127)).toEqual([
     [128, 60, 0],
     [224, 0, 72],
-    [144, 62, 127],
+    [144, 62, 22],
   ])
   expect(play(62, 0.1)).toEqual([
     [128, 62, 0],
@@ -144,5 +145,14 @@ it('quantizes, deduplicates and clears the five effects', () => {
   ])
   expect(fx(0.501)).toEqual([])
   expect(fx(1)).toEqual([[176, 20, 127]])
-  expect(bytes(m.panic(1))).toContainEqual([176, 20, 0])
+  m.play(
+    {
+      kind: 'effects',
+      values: { filter: 1, resonance: 1, reverb: 1, delay: 1, stutter: 1 },
+    },
+    0,
+  )
+  expect(bytes(m.panic(1))).toEqual(
+    expect.arrayContaining([20, 21, 22, 23, 24].map((id) => [176, id, 0])),
+  )
 })

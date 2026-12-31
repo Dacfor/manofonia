@@ -282,7 +282,7 @@ it('renders both languages, permission errors, stage and keyboard mute', async (
   change('mode', 'free')
   get('midiMute').click()
   twoHands!()
-  expect(send).toHaveBeenCalledWith([144, 60, 127], undefined)
+  expect(send).toHaveBeenCalledWith([144, 60, 64], undefined)
   vi.advanceTimersByTime(151)
   expect(send).toHaveBeenCalledWith([128, 60, 0], undefined)
   twoHands!()

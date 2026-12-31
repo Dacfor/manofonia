@@ -60,10 +60,10 @@ L’uscita Web MIDI è sperimentale: testata solo con una porta simulata, non co
 |---|---|---|
 | Aria-piano | Note, velocity dalla rapidità del pinch | 1–16 a scelta |
 | Fisarmonica | Melodia, basso e accordo; mantice su velocity e CC 11 | Scelto |
-| Theremin | Nota singola, CC 11 volume, pitch bend in glide libero (imposta ±2 semitoni sul synth) | Scelto |
+| Theremin | Nota singola: velocity dal volume della mano all’attacco, CC 11 per le variazioni continue. Pitch bend in glide libero (±2 semitoni sul synth) | Scelto |
 | Chitarra | Sei note in ordine di pennata, velocity dalla forza | Scelto |
 | Batteria | Cassa 36, rullante 38, charleston chiuso 42, clap 39 | 10 fisso |
-| Effetti con brano in riproduzione | CC 20 filtro, 21 risonanza, 22 riverbero, 23 delay, 24 stutter, da assegnare nella DAW | Scelto |
+| Effetti con brano in riproduzione | CC 20 filtro, 21 risonanza, 22 riverbero, 23 delay, 24 stutter, da assegnare nella DAW. Ogni CC vale 0 se l’effetto è spento o le mani escono dall’inquadratura | Scelto |
 
 `M` silenzia anche il MIDI. **Ferma tutte le note** interrompe l’invio finché togli entrambe le mani dall’inquadratura. La porta scelta viene ricordata localmente, ma a ogni nuova sessione devi riattivare l’uscita.
 
@@ -123,10 +123,10 @@ Web MIDI output is experimental. It has only been tested with a simulated port, 
 |---|---|---|
 | Air piano | Notes, velocity from pinch speed | Select 1–16 |
 | Accordion | Melody, bass and chord; bellows control velocity and CC 11 | Selected |
-| Theremin | One note, CC 11 volume, pitch bend in free glide (set synth range to ±2 semitones) | Selected |
+| Theremin | One note: velocity follows hand volume at note onset, then CC 11 tracks volume continuously. Pitch bend in free glide (set synth range to ±2 semitones) | Selected |
 | Guitar | Six notes in strum order, velocity from stroke strength | Selected |
 | Drums | Kick 36, snare 38, closed hi-hat 42, clap 39 | Always 10 |
-| Effects during track playback | Map CC 20 filter, 21 resonance, 22 reverb, 23 delay and 24 stutter in your DAW | Selected |
+| Effects during track playback | Map CC 20 filter, 21 resonance, 22 reverb, 23 delay and 24 stutter in your DAW. Each CC is 0 when its effect is off or both hands leave the frame | Selected |
 
 `M` also mutes MIDI. **Stop all notes** suspends output until both hands leave the frame. The chosen port is remembered locally, but you must switch output on again for each new session.
 

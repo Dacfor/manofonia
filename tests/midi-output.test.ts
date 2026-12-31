@@ -123,7 +123,7 @@ it('resets the old channel, latches panic until hands leave, and times out percu
   expect(p.send).not.toHaveBeenCalled()
   m.lost(true)
   m.play(frame, 0)
-  expect(p.send).toHaveBeenCalledWith([147, 60, 127], undefined)
+  expect(p.send).toHaveBeenCalledWith([147, 60, 64], undefined)
   m.configure('drums')
   expect(p.send).toHaveBeenCalledWith([131, 60, 0], undefined)
   m.play({ kind: 'drums', pad: 'clap', velocity: 1 }, performance.now())

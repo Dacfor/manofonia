@@ -89,8 +89,8 @@ Due modalità: **Suona** (strumento sopra il brano, brano invariato) e **Effetti
 
 - Solo dopo attivazione manuale si richiede accesso senza SysEx. Nessun ingresso MIDI. Il [README](../README.md) riporta collegamenti e mappatura. Test solo con porta simulata, non con FL Studio reale.
 - Canale 1–16, tranne batteria General MIDI sul 10 (36, 38, 42, 39; durata 65 ms). Niente riattacco per note mantenute della tastiera. Fisarmonica: CC 11 e velocity dal mantice.
-- Theremin: CC 11, rilascio a volume ≤ 0,1. Glide con bend a 14 bit fino a ±2 semitoni, poi riattacco sulla nuova nota. Chitarra: corde a intervalli di 8 ms secondo la direzione, rilascio alla pennata successiva, al cambio accordo o dopo 1,6 s.
-- Effetti sulla base in riproduzione: CC 20–24 per filtro, risonanza, riverbero, delay e stutter. CC e bend quantizzati senza ripetizioni a valore costante.
+- Theremin: velocity 1–127 dal volume della mano a ogni attacco, CC 11 per le variazioni continue, rilascio a volume ≤ 0,1. Glide con bend a 14 bit fino a ±2 semitoni, poi riattacco sulla nuova nota. Chitarra: corde a intervalli di 8 ms secondo la direzione, rilascio alla pennata successiva, al cambio accordo o dopo 1,6 s.
+- Effetti sulla base in riproduzione: CC 20–24 per filtro, risonanza, riverbero, delay e stutter. Ogni CC vale 0 se l’effetto è spento o entrambe le mani escono dall’inquadratura. CC e bend quantizzati senza ripetizioni a valore costante.
 - Arresto: Note Off, CC 123 e bend al centro sul canale usato. Anche in caso di perdita delle mani, cambio strumento o destinazione, scheda nascosta e uscita dal palco. Se la porta si scollega si ritenta il ripristino alla riconnessione. La registrazione interna non acquisisce l’audio della DAW.
 
 ## 7. Mini lezioni

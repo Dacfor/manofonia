@@ -135,7 +135,7 @@ export class MidiNotes {
         if (held !== note) this.release(now)
         this.cc(11, volume)
         this.pitchBend(glide ? pitch - note : 0)
-        if (held !== note) this.on(note, 1, now)
+        if (held !== note) this.on(note, volume, now)
         break
       }
       case 'guitar': {
