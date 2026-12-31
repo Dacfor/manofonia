@@ -33,6 +33,8 @@ Parti a volume basso, premi **Inizia** e consenti la webcam. Mostra entrambi i p
 
 In **Suona** scegli uno strumento con i tasti 1–5. Per il pinch unisci pollice e indice, poi separali per rilasciare la nota.
 
+Le scorciatoie sono sospese nei campi e nei menu. Su un pulsante, Spazio attiva quel pulsante.
+
 | Tasto | Strumento | Gesto iniziale |
 |---|---|---|
 | 1 | Theremin | Alza la destra per salire di nota, la sinistra per aumentare il volume. |
@@ -74,6 +76,8 @@ Start at low volume, press **Start** and allow camera access. Show both palms ap
 ### Instruments and controls
 
 In **Perform**, press 1–5 to switch instruments. To pinch, touch your thumb and index finger together, then separate them to release the note.
+
+Shortcuts pause while a field or menu has focus. On a button, Space activates that button.
 
 | Key | Instrument | First gesture |
 |---|---|---|

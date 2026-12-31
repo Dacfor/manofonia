@@ -143,5 +143,6 @@ export default {
   ready: 'Range calibrated',
   both: 'Show both hands',
   slow: 'Slow tracking. Improve lighting and close other apps.',
+  lowFps: 'The webcam is sending fewer frames. Try increasing the light.',
   latency: 'Tracking latency',
 }

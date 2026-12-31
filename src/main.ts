@@ -48,6 +48,7 @@ import {
   type Mode,
 } from './instruments/theremin'
 import { cameraError, openCamera, frameSize } from './tracking/camera'
+import { TrackingLoad } from './tracking/load'
 import type { Reply } from './tracking/hands.worker'
 
 type Key = keyof typeof it
@@ -64,6 +65,11 @@ let guitar = new Guitar(),
 let performanceData: Sample = { notes: [] }
 let lessonLock = false
 let lastBed = ''
+// Recording can run between a selection change and the next tracking result.
+// Publish the guide choice and caption together with the rendered frame.
+let recordedGuides: { caption: string; keybed?: HTMLCanvasElement } = {
+  caption: '',
+}
 const kind = () => instrument.value as Instrument
 function scale() {
   return keyboard(mode.value as Mode, +key.value)
@@ -99,6 +105,8 @@ let t = it,
 let devices: MediaDeviceInfo[] = []
 let voice: Voice | undefined
 let worker: Worker | undefined
+let generation = 0
+let calibratedCamera = ''
 let muted = false
 let hands = { Left: new Hand(), Right: new Hand() }
 let previous: number | undefined
@@ -255,6 +263,7 @@ function toggleMute() {
   labels()
 }
 function stop(error?: Key) {
+  generation++
   clearTimeout(expiry)
   endLesson()
   keyboardState = new Keys()
@@ -282,6 +291,9 @@ function stop(error?: Key) {
   el('welcome').hidden = false
   el('stage').hidden = true
   el('slow').hidden = true
+  el('lowFps').hidden = true
+  lite = false
+  if (!document.hidden) start.focus()
   show(error)
   labels()
   void refresh()
@@ -342,6 +354,10 @@ function render(now: number) {
     handPen ??= skeleton.getContext('2d')
     handPen?.clearRect(0, 0, skeleton.width, skeleton.height)
     if (showHands.checked && handPen) drawHands(handPen, hands, now, handLabels)
+  }
+  recordedGuides = {
+    caption: el('title').textContent + '  ' + el('note').textContent,
+    keybed: kind() !== 'theremin' && !inEffects() ? keybed : undefined,
   }
 }
 
@@ -541,6 +557,9 @@ function perform(now: number) {
 }
 
 function track() {
+  const load = new TrackingLoad()
+  lite = false
+  el('lowFps').hidden = el('slow').hidden = true
   const session = new Worker(
     new URL('./tracking/hands.worker.ts', import.meta.url),
     { type: 'module', name: forceCpu ? 'cpu' : 'auto' },
@@ -554,11 +573,16 @@ function track() {
   }
   let ready = false,
     lastHand = 0
-  const timeout = (rearm = () => {
+  const timeout = () => {
     clearTimeout(watchdog)
     if (!document.hidden)
       watchdog = window.setTimeout(fail, ready ? 15000 : 90000)
-  })
+  }
+  rearm = () => {
+    since = lastHand = performance.now()
+    frames = latency = 0
+    timeout()
+  }
   timeout()
   session.onerror = fail
   // Clear stale overlays and bypass gesture FX even without another frame.
@@ -607,8 +631,10 @@ function track() {
       if (data.type === 'ready') {
         resizeStage()
         lastHand = now
+        const entering = el('stage').hidden
         el('welcome').hidden = true
         el('stage').hidden = false
+        if (entering && !help.open) el('stage').focus()
         el('latency').textContent = el('fps').textContent = '…'
         since = now
         cycleAt = now + 12000
@@ -619,14 +645,17 @@ function track() {
         acceptFrame(hands, data.palms, data.time, now)
         const age = now - data.time
         refreshScene(now)
+        if (document.hidden) return
         latency += age
         frames++
         if (now - since >= 1000) {
           const fps = Math.round((frames * 1000) / (now - since))
           el('fps').textContent = fps + ' FPS'
           el('latency').textContent = Math.round(latency / frames) + ' ms'
-          lite = fps < 20
+          const state = load.read(fps, latency / frames)
+          lite = state === 'tracking'
           el('slow').hidden = !lite
+          el('lowFps').hidden = state !== 'camera'
           since = now
           frames = latency = 0
         }
@@ -659,23 +688,40 @@ start.onclick = async () => {
   )
     return show('unsupported')
   start.disabled = camera.disabled = true
+  const attempt = ++generation
+  const selectedCamera = camera.value
   show('wait')
   try {
     voice = new Voice()
     await voice.context.resume()
   } catch {
-    return stop('audio')
+    if (attempt === generation) stop('audio')
+    return
   }
+  if (attempt !== generation) return
   try {
-    const stream = await openCamera(camera.value)
+    const stream = await openCamera(selectedCamera)
+    if (attempt !== generation) {
+      stream.getTracks().forEach((track) => track.stop())
+      return
+    }
     video.srcObject = stream
-    stream.getVideoTracks()[0].onended = () => {
+    const source = stream.getVideoTracks()[0]
+    const device = source.getSettings?.().deviceId || selectedCamera
+    if (device !== calibratedCamera) {
+      area = { top: 0.15, bottom: 0.85 }
+      el('zone').style.top = el('zone').style.bottom = ''
+      calibratedCamera = device
+    }
+    source.onended = () => {
       if (video.srcObject === stream) stop('missing')
     }
     await video.play()
   } catch (error) {
-    return stop(cameraError(error))
+    if (attempt === generation) stop(cameraError(error))
+    return
   }
+  if (attempt !== generation) return
   show('loading')
   try {
     track()
@@ -710,26 +756,25 @@ const help = el<HTMLDialogElement>('helpDialog')
 el('helpButton').onclick = () => help.showModal()
 el('stop').onclick = () => stop()
 document.addEventListener('keydown', (e) => {
-  if (help.open) return
+  const target = e.target instanceof Element ? e.target : null
+  if (
+    help.open ||
+    e.defaultPrevented ||
+    e.isComposing ||
+    e.repeat ||
+    e.ctrlKey ||
+    e.metaKey ||
+    e.altKey ||
+    target?.closest('input,select,textarea,[contenteditable]')
+  )
+    return
   if (e.key === '?') {
     e.preventDefault()
     help.showModal()
     return
   }
-  if (
-    el('stage').hidden ||
-    e.repeat ||
-    e.ctrlKey ||
-    e.metaKey ||
-    e.altKey ||
-    (e.target as HTMLElement)?.matches?.('input[type=number]')
-  )
-    return
-  if (
-    e.code === 'Space' &&
-    hasSong() &&
-    !(e.target as HTMLElement)?.matches?.('select,input,summary')
-  ) {
+  if (el('stage').hidden) return
+  if (e.code === 'Space' && hasSong() && !target?.closest('button,summary,a')) {
     e.preventDefault()
     toggleSong()
     return
@@ -812,12 +857,11 @@ initRecord(
       area,
       left: hands.Left.at(now),
       right: hands.Right.at(now),
-      caption: el('title').textContent + '  ' + el('note').textContent,
+      ...recordedGuides,
       overlay: style.value !== 'off' ? overlay : undefined,
       joints: showHands.checked
         ? { hands, now, labels: handLabels }
         : undefined,
-      keybed: kind() !== 'theremin' && !inEffects() ? keybed : undefined,
     }
   },
 )

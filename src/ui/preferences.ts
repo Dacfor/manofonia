@@ -65,6 +65,11 @@ export function applySettings(value: unknown) {
 export function initPreferences(strings: () => typeof it, refresh: () => void) {
   const slot = node('slot') as HTMLSelectElement
   const status = node('presetStatus')
+  function message(key?: keyof typeof it) {
+    if (key) status.dataset.t = key
+    else delete status.dataset.t
+    status.textContent = key ? strings()[key] : ''
+  }
   const busy = () =>
     !node('task').hidden || (node('ratio') as HTMLSelectElement).disabled
   const automatic = () => {
@@ -76,26 +81,27 @@ export function initPreferences(strings: () => typeof it, refresh: () => void) {
   })
   for (const id of ['nextStyle', 'tap'])
     node(id).addEventListener('click', automatic)
-  slot.onchange = () => (status.textContent = '')
+  slot.onchange = () => message()
   node('savePreset').onclick = () => {
-    const t = strings()
-    status.textContent = busy()
-      ? t.presetBusy
-      : writeLocal('slot' + slot.value, snapshot())
-        ? t.saved
-        : t.storageError
+    message(
+      busy()
+        ? 'presetBusy'
+        : writeLocal('slot' + slot.value, snapshot())
+          ? 'saved'
+          : 'storageError',
+    )
   }
   node('loadPreset').onclick = () => {
     if (busy()) {
-      status.textContent = strings().presetBusy
+      message('presetBusy')
       return
     }
     if (!applySettings(readLocal('slot' + slot.value))) {
-      status.textContent = strings().empty
+      message('empty')
       return
     }
     refresh()
     automatic()
-    status.textContent = strings().loaded
+    message('loaded')
   }
 }

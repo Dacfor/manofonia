@@ -85,7 +85,7 @@
           </div>
         </div>
       </section>
-      <section id="stage" hidden>
+      <section id="stage" tabindex="-1" aria-labelledby="title" hidden>
         <div>
           <div class="row capture">
             <label for="style" data-t="visual"></label>
@@ -114,7 +114,7 @@
             <button id="record" aria-keyshortcuts="R">
               <span id="recordLabel"></span> <kbd>R</kbd>
             </button>
-            <output id="elapsed"></output>
+            <output id="elapsed" aria-live="off"></output>
             <label for="ratio" data-t="ratio"></label>
             <select id="ratio">
               <option value="portrait">9:16</option>
@@ -167,6 +167,7 @@
             <span id="backend"></span><span id="fps"></span
             ><span><span data-t="latency"></span> <b id="latency"></b></span>
           </div>
+          <p id="lowFps" class="fine" hidden data-t="lowFps"></p>
           <p id="slow" hidden data-t="slow"></p>
           <button id="cpu" hidden data-t="tryCpu"></button>
           <div class="song">
@@ -183,7 +184,7 @@
             <output id="fileStatus" role="status"></output>
             <div id="transport" hidden>
               <div class="row">
-                <b id="filename"></b><output id="time"></output>
+                <b id="filename"></b><output id="time" aria-live="off"></output>
               </div>
               <div class="waveform">
                 <canvas id="waveform" width="800" height="56"></canvas>
@@ -261,7 +262,7 @@
               </svg>
               <p id="instruction" class="fine"></p>
               <strong id="goal" aria-live="polite"></strong>
-              <progress id="progress"></progress>
+              <progress id="progress" aria-labelledby="instruction"></progress>
             </div>
           </details>
           <label for="mode" data-t="mode"></label>

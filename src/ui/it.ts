@@ -144,5 +144,6 @@ export default {
   ready: 'Area calibrata',
   both: 'Mostra entrambe le mani',
   slow: 'Tracking lento. Migliora la luce e chiudi le altre app.',
+  lowFps: 'La webcam invia pochi fotogrammi. Prova ad aumentare la luce.',
   latency: 'Latenza di tracking',
 }

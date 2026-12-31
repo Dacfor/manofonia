@@ -435,6 +435,24 @@ video {
   overflow-y: auto;
   padding: 0 8px 10px 0;
 }
+#stage aside > .row:has(#title) {
+  flex-wrap: wrap;
+}
+#stage aside > .row #note {
+  overflow-wrap: anywhere;
+  margin-left: auto;
+}
+@media (max-width: 480px) {
+  #routes > div {
+    grid-template-columns: 1fr 1fr;
+  }
+  #routes label {
+    grid-column: 1 / -1;
+  }
+  #routes > div + div {
+    margin-top: 14px;
+  }
+}
 @media (max-width: 800px) {
   #stage aside {
     max-height: none;

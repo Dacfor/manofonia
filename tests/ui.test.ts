@@ -3,6 +3,7 @@ import { expect, it, vi } from 'vitest'
 import html from '../index.html?raw'
 import en from '../src/ui/en'
 import itText from '../src/ui/it'
+import * as recorder from '../src/recorder/capture'
 
 it('renders both languages, permission errors, stage and keyboard mute', async () => {
   document.documentElement.innerHTML = html
@@ -22,7 +23,9 @@ it('renders both languages, permission errors, stage and keyboard mute', async (
   Object.defineProperty(navigator, 'mediaDevices', {
     value: {
       getUserMedia,
-      enumerateDevices: async () => [],
+      enumerateDevices: async () => [
+        { kind: 'videoinput', deviceId: 'usb', label: 'USB' },
+      ],
       addEventListener: vi.fn(),
     },
   })
@@ -30,7 +33,7 @@ it('renders both languages, permission errors, stage and keyboard mute', async (
   video.requestVideoFrameCallback = vi.fn(() => 1)
   video.play = vi.fn(async () => {})
   let ready: () => void
-  let emptyFrame: () => void
+  let emptyFrame: (latency?: number) => void
   const names: string[] = []
   vi.stubGlobal(
     'Worker',
@@ -38,13 +41,13 @@ it('renders both languages, permission errors, stage and keyboard mute', async (
       onmessage!: (e: unknown) => void
       constructor(_url: URL, opts: WorkerOptions) {
         names.push(opts.name!)
-        emptyFrame = () =>
+        emptyFrame = (latency = 0) =>
           this.onmessage({
             data: {
               type: 'frame',
               backend: 'GPU',
               palms: [],
-              time: performance.now(),
+              time: performance.now() - latency,
             },
           })
         ready = () =>
@@ -61,6 +64,7 @@ it('renders both languages, permission errors, stage and keyboard mute', async (
   vi.stubGlobal(
     'AudioContext',
     class {
+      createMediaStreamDestination() {}
       createOscillator() {
         return {
           connect: (node: unknown) => node,
@@ -100,6 +104,21 @@ it('renders both languages, permission errors, stage and keyboard mute', async (
   await vi.waitFor(() => expect(get('status').textContent).toBe(en.loading))
   ready!()
   expect(get('stage').hidden).toBe(false)
+  expect(document.activeElement).toBe(get('stage'))
+  for (const id of ['instrument', 'key', 'bpm', 'language']) {
+    for (const key of ['5', 'v', 'r', 'm', '?']) {
+      const event = new KeyboardEvent('keydown', {
+        key,
+        bubbles: true,
+        cancelable: true,
+      })
+      get(id).dispatchEvent(event)
+      expect(event.defaultPrevented).toBe(false)
+    }
+  }
+  expect(get('instrument').value).toBe('theremin')
+  expect(get('recordError').textContent).toBe('')
+  get('savePreset').click()
   expect(get('hint').textContent).toBe(en.both)
   document.dispatchEvent(new KeyboardEvent('keydown', { key: 'v' }))
   expect(get('style').value).toBe('sparks')
@@ -113,7 +132,11 @@ it('renders both languages, permission errors, stage and keyboard mute', async (
   expect(get('key').disabled).toBe(true)
   expect(get('mode').value).toBe('major')
   expect(get('instruction').textContent).toContain('bellows')
+  get('loadPreset').click()
+  expect(get('instrument').value).toBe('accordion')
+  expect(get('presetStatus').textContent).toBe(en.presetBusy)
   change('language', 'it')
+  expect(get('presetStatus').textContent).toBe(itText.presetBusy)
   expect(get('instruction').textContent).toContain('mantice')
   document.dispatchEvent(new KeyboardEvent('keydown', { key: '3' }))
   expect(get('task').hidden).toBe(true)
@@ -161,7 +184,9 @@ it('renders both languages, permission errors, stage and keyboard mute', async (
   get('stop').click()
   expect(track.stop).toHaveBeenCalled()
   expect(get('welcome').hidden).toBe(false)
+  expect(document.activeElement).toBe(get('start'))
   change('instrument', 'theremin')
+  change('camera', 'usb')
   Object.defineProperty(document, 'hidden', {
     value: false,
     configurable: true,
@@ -169,8 +194,26 @@ it('renders both languages, permission errors, stage and keyboard mute', async (
   vi.useFakeTimers()
   get('start').click()
   await vi.advanceTimersByTimeAsync(61000)
+  expect(getUserMedia).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      video: expect.objectContaining({ deviceId: { exact: 'usb' } }),
+    }),
+  )
   expect(get('status').textContent).toBe(en.loading)
   ready!()
+  for (let i = 0; i < 34; i++) {
+    vi.advanceTimersByTime(59)
+    emptyFrame!(15)
+  }
+  expect(get('fps').textContent).toBe('17 FPS')
+  expect(get('lowFps').hidden).toBe(false)
+  expect(get('slow').hidden).toBe(true)
+  for (let i = 0; i < 20; i++) {
+    vi.advanceTimersByTime(100)
+    emptyFrame!(80)
+  }
+  expect(get('slow').hidden).toBe(false)
+  expect(get('lowFps').hidden).toBe(true)
   vi.advanceTimersByTime(6100)
   emptyFrame!()
   expect(get('cpu').hidden).toBe(false)
@@ -178,6 +221,44 @@ it('renders both languages, permission errors, stage and keyboard mute', async (
   expect(names.at(-1)).toBe('cpu')
   ready!()
   expect(get('backend').textContent).toBe('CPU')
+  expect(get('slow').hidden).toBe(true)
+  vi.stubGlobal('MediaRecorder', class {})
+  HTMLCanvasElement.prototype.captureStream = vi.fn()
+  const ctx = vi
+    .spyOn(HTMLCanvasElement.prototype, 'getContext')
+    .mockReturnValue(null)
+  URL.createObjectURL = vi.fn(() => 'blob:clip')
+  URL.revokeObjectURL = vi.fn()
+  const capture = vi
+    .spyOn(recorder, 'capture')
+    .mockImplementation(
+      (_video, _audio, _options, _scene, done) => () =>
+        done(new Blob(['clip'], { type: 'video/webm' })),
+    )
+  get('record').click()
+  get('record').click()
+  vi.advanceTimersByTime(3100)
+  expect(capture).not.toHaveBeenCalled()
+  for (let i = 0; i < 2; i++) {
+    get('record').click()
+    vi.advanceTimersByTime(3000)
+    const scene = capture.mock.calls[i][3]
+    expect(get('recordLabel').textContent).toBe(en.finish)
+    expect(get('ratio').disabled).toBe(true)
+    change('instrument', 'drums')
+    expect(scene().caption).toContain(en.theremin)
+    expect(scene().keybed).toBeUndefined()
+    emptyFrame!()
+    expect(scene().keybed).toBe(get('keybed'))
+    change('instrument', 'theremin')
+    emptyFrame!()
+    get('record').click()
+    expect(get('ratio').disabled).toBe(false)
+    expect(get('download').hidden).toBe(false)
+  }
+  expect(URL.revokeObjectURL).toHaveBeenCalledOnce()
+  ctx.mockRestore()
+  capture.mockRestore()
   Object.defineProperty(document, 'hidden', { value: true })
   document.dispatchEvent(new Event('visibilitychange'))
   vi.advanceTimersByTime(100000)
@@ -188,5 +269,20 @@ it('renders both languages, permission errors, stage and keyboard mute', async (
   expect(get('stage').hidden).toBe(false)
   vi.advanceTimersByTime(1)
   expect(get('status').textContent).toBe(en.model)
+  let grant!: (stream: MediaStream) => void
+  getUserMedia.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        grant = resolve
+      }),
+  )
+  get('start').click()
+  await vi.advanceTimersByTimeAsync(0)
+  window.dispatchEvent(new Event('pagehide'))
+  const release = vi.fn()
+  grant({ getTracks: () => [{ stop: release }] } as unknown as MediaStream)
+  await vi.advanceTimersByTimeAsync(0)
+  expect(release).toHaveBeenCalledOnce()
+  expect(video.srcObject).toBeNull()
   vi.useRealTimers()
 })

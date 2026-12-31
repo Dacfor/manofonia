@@ -23,7 +23,7 @@ Cinque strumenti sintetizzati, effetti gestuali su un brano locale, 18 lezioni, 
 3. **Il mio brano:** caricamento, forma d'onda semplice, tonalità, BPM, assegnazione degli effetti.
 4. **Impara:** elenco delle lezioni per strumento e avanzamento.
 
-Tasti rapidi: Spazio play/stop brano, R registra/termina, M silenzia, 1–5 cambia strumento in Suona, V cambia stile, ? apre la guida, Esc la chiude.
+Tasti rapidi fuori dai campi e dai menu: Spazio play/stop brano, R registra/termina, M silenzia, 1–5 cambia strumento in Suona, V cambia stile, ? apre la guida, Esc la chiude. Su un pulsante, Spazio attiva il pulsante.
 
 Preferenze e lezioni completate vengono ricordate in localStorage se disponibile. Tre slot richiamano configurazioni di strumenti, grafica, registrazione ed effetti. Sono esclusi file, fotogrammi e identificativi dei dispositivi. Origini diverse (host, porta o protocollo) hanno archivi separati.
 
@@ -135,7 +135,7 @@ src/
 ## 10. Prestazioni (obiettivi da verificare)
 
 - Tracking fino a due mani, 640 px sul lato lungo, proporzioni native anche per gesti, overlay ed export. Calibrazione solo per theremin, fisarmonica ed effetti.
-- Obiettivo tracking 30 FPS. Sotto 20 FPS si riducono i dettagli della grafica. Gli overlay seguono i risultati di tracking, la registrazione punta a 30 FPS.
+- Obiettivo tracking 30 FPS. Sotto 20 FPS con latenza media inferiore a 35 ms si suggerisce più luce senza ridurre la grafica. Da 50 ms di latenza si alleggerisce la grafica e si segnala il tracking lento. Il ritorno avviene sotto 35 ms per il tracking e da 23 FPS per la webcam. Ogni transizione richiede due misure consecutive, circa un secondo ciascuna.
 - Latenza gesto-suono sotto 100 ms.
 - Primo caricamento sotto 20 MB, senza OpenCV.
 - GPU con fallback CPU in caso di errore o rendering software noto. Forzatura via `?cpu` oppure pulsante dopo 6 s senza mani su GPU. La guida include gli avvisi di terze parti.
