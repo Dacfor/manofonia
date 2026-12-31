@@ -6,6 +6,8 @@ type Snapshot = Record<string, string | boolean>
 const node = (id: string) => document.getElementById(id)!
 const ids = [
   'language',
+  'midiChannel',
+  'midiMute',
   'instrument',
   'mode',
   'key',

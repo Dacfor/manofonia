@@ -236,6 +236,29 @@
             ><input type="checkbox" id="easy" /><span data-t="easy"></span
           ></label>
           <p id="keyHelp" class="fine" hidden></p>
+          <details id="midi">
+            <summary data-t="midiTitle"></summary>
+            <label class="row"
+              ><input
+                type="checkbox"
+                id="midiEnabled"
+                autocomplete="off"
+                aria-describedby="midiStatus" /><span data-t="midiTitle"></span
+            ></label>
+            <output id="midiStatus" role="status" class="fine"></output>
+            <label for="midiPort" data-t="midiPort"></label>
+            <select id="midiPort" disabled>
+              <option value="" data-t="midiChoose"></option>
+            </select>
+            <label for="midiChannel" data-t="midiChannel"></label>
+            <select id="midiChannel"></select>
+            <label class="row"
+              ><input type="checkbox" id="midiMute" /><span
+                data-t="midiMute"
+              ></span
+            ></label>
+            <button id="midiPanic" disabled data-t="midiPanic"></button>
+          </details>
           <details id="learn">
             <summary>
               <span data-t="learn"></span> <small id="completed"></small>

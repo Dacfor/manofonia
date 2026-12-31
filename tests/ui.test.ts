@@ -33,6 +33,7 @@ it('renders both languages, permission errors, stage and keyboard mute', async (
   video.requestVideoFrameCallback = vi.fn(() => 1)
   video.play = vi.fn(async () => {})
   let ready: () => void
+  let twoHands: () => void
   let emptyFrame: (latency?: number) => void
   const names: string[] = []
   vi.stubGlobal(
@@ -41,6 +42,18 @@ it('renders both languages, permission errors, stage and keyboard mute', async (
       onmessage!: (e: unknown) => void
       constructor(_url: URL, opts: WorkerOptions) {
         names.push(opts.name!)
+        twoHands = () =>
+          this.onmessage({
+            data: {
+              type: 'frame',
+              backend: 'CPU',
+              time: performance.now(),
+              palms: [
+                { x: 0.2, y: 0.5, side: 'Left' },
+                { x: 0.8, y: 0.5, side: 'Right' },
+              ],
+            },
+          })
         emptyFrame = (latency = 0) =>
           this.onmessage({
             data: {
@@ -92,6 +105,11 @@ it('renders both languages, permission errors, stage and keyboard mute', async (
       async close() {}
     },
   )
+  const send = vi.fn()
+  const midi = vi.fn(async () => ({
+    outputs: new Map([['loop', { id: 'loop', send }]]),
+  }))
+  Object.defineProperty(navigator, 'requestMIDIAccess', { value: midi })
   await import('../src/main')
   expect(Object.keys(en)).toEqual(Object.keys(itText))
   change('language', 'it')
@@ -257,10 +275,24 @@ it('renders both languages, permission errors, stage and keyboard mute', async (
     expect(get('download').hidden).toBe(false)
   }
   expect(URL.revokeObjectURL).toHaveBeenCalledOnce()
-  ctx.mockRestore()
+  expect(midi).not.toHaveBeenCalled()
+  get('midiEnabled').click()
+  await Promise.resolve()
+  change('midiPort', 'loop')
+  change('mode', 'free')
+  get('midiMute').click()
+  twoHands!()
+  expect(send).toHaveBeenCalledWith([144, 60, 127], undefined)
+  vi.advanceTimersByTime(151)
+  expect(send).toHaveBeenCalledWith([128, 60, 0], undefined)
+  twoHands!()
+  send.mockClear()
   capture.mockRestore()
   Object.defineProperty(document, 'hidden', { value: true })
   document.dispatchEvent(new Event('visibilitychange'))
+  expect(send).toHaveBeenCalledWith([128, 60, 0], undefined)
+  expect(send).toHaveBeenCalledWith([176, 123, 0], undefined)
+  send.mockClear()
   vi.advanceTimersByTime(100000)
   expect(get('stage').hidden).toBe(false)
   Object.defineProperty(document, 'hidden', { value: false })
@@ -269,6 +301,9 @@ it('renders both languages, permission errors, stage and keyboard mute', async (
   expect(get('stage').hidden).toBe(false)
   vi.advanceTimersByTime(1)
   expect(get('status').textContent).toBe(en.model)
+  expect(send).toHaveBeenCalledWith([224, 0, 64], undefined)
+  expect(get('midiStatus').textContent).toBe(en.midiOff)
+  ctx.mockRestore()
   let grant!: (stream: MediaStream) => void
   getUserMedia.mockImplementationOnce(
     () =>

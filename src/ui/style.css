@@ -406,6 +406,13 @@ video {
   padding: 12px 0;
   border-block: 1px solid #bbc7c2;
 }
+#midiStatus {
+  display: block;
+  line-height: 1.45;
+}
+#midi input {
+  flex: none;
+}
 #learn small {
   font-size: 12px;
   letter-spacing: 0;

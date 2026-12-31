@@ -1,4 +1,20 @@
 export default {
+  midiTitle: 'MIDI output',
+  midiPort: 'Output port',
+  midiChannel: 'Channel (drums always use 10)',
+  midiMute: 'Mute the internal instrument while sending MIDI',
+  midiPanic: 'Stop all notes',
+  midiOff: 'Off. Enable to connect a DAW or synthesizer.',
+  midiWaiting: 'Allow MIDI access in your browser.',
+  midiUnsupported:
+    'Web MIDI unavailable. Try Chrome or Edge on localhost or HTTPS.',
+  midiDenied: 'MIDI access denied. Check site permissions and try again.',
+  midiChoose: 'Choose a MIDI port',
+  midiEmpty:
+    'No outputs. Create a virtual port, for example with loopMIDI on Windows.',
+  midiDisconnected: 'Port unavailable. Reconnect it or choose another output.',
+  midiReady: 'Output connected. M also mutes MIDI.',
+  midiStopped: 'Notes stopped. Move both hands out of view before resuming.',
   quickHelp: 'Quick help',
   shortcuts:
     '1–5: switch instruments in Perform mode. Space: start or stop your track. M: mute all. R: start or stop recording. V: change visuals. ?: help. Esc: close.',

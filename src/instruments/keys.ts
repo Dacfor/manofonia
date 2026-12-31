@@ -3,7 +3,12 @@ import { MAX_HOLD } from '../gestures/hands'
 import { clamp, scales, height, notes, type Mode } from './theremin'
 
 export type Instrument = 'theremin' | 'accordion' | 'piano' | 'guitar' | 'drums'
-export type Tone = { midi: number; gain: number; remainingMs: number }
+export type Tone = {
+  midi: number
+  gain: number
+  remainingMs: number
+  velocity?: number
+}
 export type Sample = {
   drums?: number[]
   strum?: number
@@ -136,6 +141,7 @@ export class Keys {
         tones[slot] = {
           midi: scale[player.key],
           gain: player.pianoGain(now),
+          velocity: player.velocity,
           remainingMs: hands[side].remaining(now),
         }
         sample.notes.push(scale[player.key])

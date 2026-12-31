@@ -1,4 +1,22 @@
 export default {
+  midiTitle: 'Uscita MIDI',
+  midiPort: 'Porta di uscita',
+  midiChannel: 'Canale (batteria sempre sul 10)',
+  midiMute: 'Silenzia il suono interno mentre invio MIDI',
+  midiPanic: 'Ferma tutte le note',
+  midiOff: 'Disattivata. Attiva per collegare una DAW o un sintetizzatore.',
+  midiWaiting: 'Consenti l’accesso MIDI nel browser.',
+  midiUnsupported:
+    'Web MIDI non disponibile. Prova Chrome o Edge su localhost o HTTPS.',
+  midiDenied: 'Accesso MIDI negato. Verifica i permessi del sito e riprova.',
+  midiChoose: 'Scegli una porta MIDI',
+  midiEmpty:
+    'Nessuna uscita. Crea una porta virtuale, ad esempio con loopMIDI su Windows.',
+  midiDisconnected:
+    'Porta non disponibile. Ricollegala o scegli un’altra uscita.',
+  midiReady: 'Uscita connessa. M silenzia anche il MIDI.',
+  midiStopped:
+    'Note fermate. Togli entrambe le mani dall’inquadratura prima di riprendere.',
   quickHelp: 'Guida rapida',
   shortcuts:
     '1–5: cambia strumento in Suona. Spazio: avvia o ferma il brano. M: silenzia tutto. R: registra o termina. V: cambia grafica. ?: guida. Esc: chiudi.',

@@ -48,6 +48,25 @@ Le scorciatoie sono sospese nei campi e nei menu. Su un pulsante, Spazio attiva 
 - **Video:** `V` cambia stile, `R` avvia o termina la registrazione in 9:16 o 16:9. Scarica la clip (MP4 o WebM) prima di ricaricare. Cambiare scheda ferma la registrazione e silenzia l’audio.
 - **Telefono:** ferma il server normale e avvia `npm run dev:phone` solo su una rete Wi-Fi fidata. Sul telefono nella stessa rete apri l’indirizzo completo **TELEFONO / PHONE**, incluso `https://` e porta, non HTTP o localhost. Il certificato è autofirmato: verifica l’IP del PC. Se il browser lo blocca, usa il PC.
 
+### Usare Manofonia con FL Studio o un’altra DAW
+
+L’uscita Web MIDI è sperimentale: testata solo con una porta simulata, non con FL Studio reale. Usa Chrome o Edge su localhost o HTTPS.
+
+1. Crea una porta virtuale, per esempio `Manofonia` con [loopMIDI](https://www.tobias-erichsen.de/software/loopmidi.html) su Windows. Lascia loopMIDI aperto.
+2. In FL Studio vai in [Options → MIDI Settings → Input](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/envsettings_midi.htm), seleziona la porta e premi **Enable**. Seleziona uno strumento nella DAW.
+3. Sul palco apri **Uscita MIDI**, attivala, consenti l’accesso e scegli la stessa porta. Se senti due strumenti, silenzia il suono interno: la base resta udibile. Il MIDI invia comandi, non audio. Registra il sintetizzatore nella DAW, non nel video di Manofonia.
+
+| Sorgente | Messaggi | Canale |
+|---|---|---|
+| Aria-piano | Note, velocity dalla rapidità del pinch | 1–16 a scelta |
+| Fisarmonica | Melodia, basso e accordo; mantice su velocity e CC 11 | Scelto |
+| Theremin | Nota singola, CC 11 volume, pitch bend in glide libero (imposta ±2 semitoni sul synth) | Scelto |
+| Chitarra | Sei note in ordine di pennata, velocity dalla forza | Scelto |
+| Batteria | Cassa 36, rullante 38, charleston chiuso 42, clap 39 | 10 fisso |
+| Effetti con brano in riproduzione | CC 20 filtro, 21 risonanza, 22 riverbero, 23 delay, 24 stutter, da assegnare nella DAW | Scelto |
+
+`M` silenzia anche il MIDI. **Ferma tutte le note** interrompe l’invio finché togli entrambe le mani dall’inquadratura. La porta scelta viene ricordata localmente, ma a ogni nuova sessione devi riattivare l’uscita.
+
 ### Privacy e contributi
 
 La webcam serve al rilevamento anche con **Solo gesti**, che esclude l’immagine della camera dal video salvato. L’app non richiede account o microfono e non invia immagini, brani o registrazioni a servizi esterni. Modello MediaPipe e WASM sono serviti localmente. Se consentito, il browser ricorda impostazioni, tre preset e progressi in localStorage, non i file.
@@ -91,6 +110,25 @@ Shortcuts pause while a field or menu has focus. On a button, Space activates th
 - **Track:** open a local MP3 or WAV. Press Space to play or stop and `M` to mute. In **Effects**, raise your right hand to open the filter or your left for reverb. Hold both palms open and still for one second to hear the original.
 - **Video:** `V` cycles visual styles. Press `R` to start or stop recording in 9:16 or 16:9. Download the clip (MP4 or WebM) before reloading. Switching tabs stops recording and mutes audio.
 - **Phone:** stop the regular server and run `npm run dev:phone` only on trusted Wi-Fi. On a phone on the same network, open the complete **TELEFONO / PHONE** URL including `https://` and port, not HTTP or localhost. The certificate is self-signed, so verify your computer’s IP address. If blocked, use the desktop browser.
+
+### Using Manofonia with FL Studio or another DAW
+
+Web MIDI output is experimental. It has only been tested with a simulated port, not with a real FL Studio session. Use Chrome or Edge on localhost or HTTPS.
+
+1. Create a virtual port, for example `Manofonia` in [loopMIDI](https://www.tobias-erichsen.de/software/loopmidi.html) on Windows. Keep loopMIDI running.
+2. In FL Studio, open [Options → MIDI Settings → Input](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/envsettings_midi.htm), select the port and click **Enable**. Select an instrument in your DAW.
+3. On stage, expand **MIDI output**, switch it on, allow access and choose the same port. If you hear two instruments, mute the internal instrument. The backing track still plays. MIDI sends commands, not audio. Record the external synth in your DAW, not in Manofonia’s video.
+
+| Source | Messages | Channel |
+|---|---|---|
+| Air piano | Notes, velocity from pinch speed | Select 1–16 |
+| Accordion | Melody, bass and chord; bellows control velocity and CC 11 | Selected |
+| Theremin | One note, CC 11 volume, pitch bend in free glide (set synth range to ±2 semitones) | Selected |
+| Guitar | Six notes in strum order, velocity from stroke strength | Selected |
+| Drums | Kick 36, snare 38, closed hi-hat 42, clap 39 | Always 10 |
+| Effects during track playback | Map CC 20 filter, 21 resonance, 22 reverb, 23 delay and 24 stutter in your DAW | Selected |
+
+`M` also mutes MIDI. **Stop all notes** suspends output until both hands leave the frame. The chosen port is remembered locally, but you must switch output on again for each new session.
 
 ### Privacy and contributions
 

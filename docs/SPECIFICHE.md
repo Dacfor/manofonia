@@ -10,7 +10,7 @@ Web app leggera in cui si suona con le mani davanti alla webcam, si modificano c
 - Interfaccia in italiano e inglese fin dalla prima versione, con selettore lingua (predefinita quella del browser) e testi, lezioni incluse, in file separati.
 - Elaborazione locale: un server Vite serve i file statici in sviluppo. Nessun backend applicativo, account nell’app, caricamento di video o microfono.
 - Prova sperimentale sul telefono via HTTPS in rete privata con `npm run dev:phone`. Non è un’app mobile nativa. Istruzioni nel [README](../README.md).
-- Fuori ambito: FL Studio e MIDI, plugin VST, app desktop, Apple Watch.
+- Uscita Web MIDI opzionale verso una DAW come FL Studio o un sintetizzatore. Fuori ambito: plugin VST, app desktop, Apple Watch.
 
 ## 2. Funzionalità
 
@@ -25,7 +25,7 @@ Cinque strumenti sintetizzati, effetti gestuali su un brano locale, 18 lezioni, 
 
 Tasti rapidi fuori dai campi e dai menu: Spazio play/stop brano, R registra/termina, M silenzia, 1–5 cambia strumento in Suona, V cambia stile, ? apre la guida, Esc la chiude. Su un pulsante, Spazio attiva il pulsante.
 
-Preferenze e lezioni completate vengono ricordate in localStorage se disponibile. Tre slot richiamano configurazioni di strumenti, grafica, registrazione ed effetti. Sono esclusi file, fotogrammi e identificativi dei dispositivi. Origini diverse (host, porta o protocollo) hanno archivi separati.
+Preferenze e lezioni completate vengono ricordate in localStorage se disponibile. Tre slot richiamano configurazioni di strumenti, grafica, registrazione, effetti, canale MIDI e silenziamento interno. La scelta della porta MIDI (ID) è locale e indipendente dai preset. Sono esclusi file, fotogrammi e identificativi delle webcam. Origini diverse (host, porta o protocollo) hanno archivi separati.
 
 ## 4. Gesti comuni
 
@@ -85,6 +85,14 @@ Due modalità: **Suona** (strumento sopra il brano, brano invariato) e **Effetti
 - Tonalità e BPM si impostano a mano; pulsante "tap tempo".
 - Un limiter finale evita picchi; le variazioni sono graduali per evitare clic.
 
+### Uscita Web MIDI
+
+- Solo dopo attivazione manuale si richiede accesso senza SysEx. Nessun ingresso MIDI. Il [README](../README.md) riporta collegamenti e mappatura. Test solo con porta simulata, non con FL Studio reale.
+- Canale 1–16, tranne batteria General MIDI sul 10 (36, 38, 42, 39; durata 65 ms). Niente riattacco per note mantenute della tastiera. Fisarmonica: CC 11 e velocity dal mantice.
+- Theremin: CC 11, rilascio a volume ≤ 0,1. Glide con bend a 14 bit fino a ±2 semitoni, poi riattacco sulla nuova nota. Chitarra: corde a intervalli di 8 ms secondo la direzione, rilascio alla pennata successiva, al cambio accordo o dopo 1,6 s.
+- Effetti sulla base in riproduzione: CC 20–24 per filtro, risonanza, riverbero, delay e stutter. CC e bend quantizzati senza ripetizioni a valore costante.
+- Arresto: Note Off, CC 123 e bend al centro sul canale usato. Anche in caso di perdita delle mani, cambio strumento o destinazione, scheda nascosta e uscita dal palco. Se la porta si scollega si ritenta il ripristino alla riconnessione. La registrazione interna non acquisisce l’audio della DAW.
+
 ## 7. Mini lezioni
 
 18 lezioni di durata variabile secondo il ritmo di chi suona: istruzione breve, sagoma del gesto, prova con bersaglio e conferma automatica. Per strumenti sostenuti serve mantenere il bersaglio; per chitarra e batteria conta il singolo colpo corretto.
@@ -126,6 +134,7 @@ src/
   gestures/      segnali e filtri
   instruments/   theremin, fisarmonica, piano, chitarra e batteria
   audio/         synth, brano, effetti
+  midi/          mappatura e uscita Web MIDI
   lessons/       motore e file JSON
   visuals/       effetti grafici
   recorder/      video e audio

@@ -2,6 +2,7 @@ import './ui/style.css'
 import it from './ui/it'
 import en from './ui/en'
 import { Voice } from './audio/voice'
+import { MidiOutputPanel } from './midi/output'
 import { initPreferences } from './ui/preferences'
 import { Guitar, harmony, drawGuitar } from './instruments/guitar'
 import { Drums, drawDrums, pads, padAt } from './instruments/drums'
@@ -104,6 +105,10 @@ let t = it,
   status: Key | undefined
 let devices: MediaDeviceInfo[] = []
 let voice: Voice | undefined
+const midiOut = new MidiOutputPanel(
+  () => t,
+  () => voice?.silence(),
+)
 let worker: Worker | undefined
 let generation = 0
 let calibratedCamera = ''
@@ -178,6 +183,7 @@ function labels() {
     accordion = kind() === 'accordion',
     piano = kind() === 'piano'
   lessonsFor(effect ? 'effects' : kind(), t)
+  midiOut.configure(effect ? 'effects' : kind())
   key.disabled = lessonLock || (mode.value === 'free' && !hasSong())
   el<HTMLInputElement>('master').disabled = effect
   instrument.disabled = effect
@@ -258,11 +264,13 @@ function translate() {
 }
 function toggleMute() {
   muted = !muted
+  if (muted) midiOut.panic()
   voice?.mute(muted)
   if (muted) voice?.silence()
   labels()
 }
 function stop(error?: Key) {
+  midiOut.disable()
   generation++
   clearTimeout(expiry)
   endLesson()
@@ -364,6 +372,12 @@ function render(now: number) {
 function perform(now: number) {
   const left = hands.Left.at(now),
     right = hands.Right.at(now)
+  const output =
+    midiOut.connected && !muted && !document.hidden && !sample
+      ? midiOut
+      : undefined
+  const internal = !muted && !midiOut.quiet
+  if (!left && !right) midiOut.lost(true)
   for (const side of ['Left', 'Right'] as Side[]) {
     const p = hands[side].at(now),
       dot = el(side)
@@ -396,6 +410,9 @@ function perform(now: number) {
       handLabels,
       aspect,
     )
+    if (liveEffects && (left || right))
+      output?.play({ kind: 'effects', values: liveEffects }, now)
+    else if (left || right) output?.lost()
     if (!sample)
       el('hint').textContent = reset
         ? t.original
@@ -414,7 +431,11 @@ function perform(now: number) {
         hit = drums.play(hand, side, now)
       if (hit) {
         hits.push(pads.indexOf(hit.pad))
-        if (!muted)
+        output?.play(
+          { kind: 'drums', pad: hit.pad, velocity: hit.velocity },
+          now,
+        )
+        if (internal)
           voice?.drums.hit(
             hit.pad,
             (hit.velocity * +el<HTMLInputElement>('master').value) / 100,
@@ -453,13 +474,16 @@ function perform(now: number) {
         : t.strum,
     ]
     el('note').textContent = selected?.name ?? '·'
+    if (selected && left && right)
+      output?.play({ kind: 'guitar', strings: selected.strings, stroke }, now)
+    else if (left || right) output?.lost()
     if (selected && stroke) {
       performanceData = {
         notes: [],
         chord: guitar.fret,
         strum: stroke.direction,
       }
-      if (!muted)
+      if (internal)
         voice?.strings.strike(
           selected.strings,
           stroke,
@@ -484,6 +508,11 @@ function perform(now: number) {
       aspect,
     )
     performanceData = played
+    if (left || right)
+      output?.play(
+        { kind: 'keys', tones, air: piano ? undefined : (played.air ?? 0) },
+        now,
+      )
     const lead = pitchSide(lefty.checked)
     for (const side of ['Left', 'Right'] as const) {
       const player = keyboardState.players[side]
@@ -516,11 +545,12 @@ function perform(now: number) {
           : !left || !right
             ? t.both
             : ''
-    if (!muted)
+    if (internal)
       voice?.keys(tones, +el<HTMLInputElement>('master').value / 100, piano)
     return
   }
   if (!left || !right || sample) {
+    if (left || right) output?.lost()
     handLabels.Left = [lefty.checked ? t.pitch : t.volume]
     handLabels.Right = [lefty.checked ? t.volume : t.pitch]
     previous = undefined
@@ -538,6 +568,15 @@ function perform(now: number) {
   )
   const midi = Math.round(previous)
   performanceData.volume = height(volume, area)
+  output?.play(
+    {
+      kind: 'theremin',
+      pitch: previous,
+      volume: performanceData.volume,
+      glide: mode.value === 'free',
+    },
+    now,
+  )
   if (performanceData.volume > 0.1) performanceData.notes = [midi]
   el('note').textContent = notes[midi % 12] + (Math.floor(midi / 12) - 1)
   handLabels[pitchSide(lefty.checked)] = [
@@ -547,7 +586,7 @@ function perform(now: number) {
   handLabels[pitchSide(!lefty.checked)] = [
     t.volume + '  ' + percent(height(volume, area)),
   ]
-  if (!muted)
+  if (internal)
     voice?.play(
       frequency(previous),
       (height(volume, area) * el<HTMLInputElement>('master').valueAsNumber) /
@@ -668,6 +707,7 @@ function track() {
 
 cpu.onclick = () => {
   if (!worker || cpu.hidden) return
+  midiOut.panic()
   forceCpu = true
   cpu.hidden = true
   worker.terminate()
@@ -730,6 +770,7 @@ start.onclick = async () => {
   }
 }
 calibrate.onclick = () => {
+  midiOut.panic()
   voice?.silence()
   calibrate.disabled = true
   const current = (sample = {
