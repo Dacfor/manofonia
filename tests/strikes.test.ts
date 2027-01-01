@@ -1,4 +1,4 @@
-import { it, expect } from 'vitest'
+import { it, expect, vi } from 'vitest'
 import { Crossing } from '../src/instruments/strikes'
 import { fretAt, harmony, Guitar } from '../src/instruments/guitar'
 import { Hand } from '../src/gestures/hands'
@@ -69,6 +69,7 @@ it('credits downward hits only on the requested drum', () => {
   expect(lesson.index).toBe(1)
 })
 import { stringWave } from '../src/audio/pluck'
+import { frequency } from '../src/instruments/theremin'
 import { Exercise, courseLessons } from '../src/lessons/engine'
 
 it('distinguishes alternating strokes, scales velocity and rejects line jitter', () => {
@@ -109,6 +110,39 @@ it('generates a bounded decaying pluck', () => {
   expect(wave.every((s) => Math.abs(s) <= 1)).toBe(true)
   const energy = (a: Float32Array) => a.reduce((v, s) => v + s * s, 0)
   expect(energy(wave.slice(-800))).toBeLessThan(energy(wave.slice(0, 800)))
+})
+it('tunes every string within a cent at both common sample rates', () => {
+  let seed = 7
+  const random = vi.spyOn(Math, 'random').mockImplementation(() => {
+    seed = (seed * 16807) % 2147483647
+    return seed / 2147483647
+  })
+  // Strength of one frequency in the sustained part of the pluck.
+  const strength = (wave: Float32Array, rate: number, hz: number) => {
+    const from = Math.floor(rate * 0.2),
+      n = Math.floor(rate * 0.8)
+    let re = 0,
+      im = 0
+    for (let i = 0; i < n; i++) {
+      const sample = wave[from + i] * (1 - Math.cos((2 * Math.PI * i) / n))
+      re += sample * Math.cos((2 * Math.PI * hz * i) / rate)
+      im += sample * Math.sin((2 * Math.PI * hz * i) / rate)
+    }
+    return Math.hypot(re, im)
+  }
+  for (const rate of [44100, 48000]) {
+    for (const midi of [40, 52, 64, 69, 70, 74, 75]) {
+      const wave = stringWave(rate, midi)
+      let cents = 0,
+        top = 0
+      for (let c = -15; c <= 15; c += 0.5) {
+        const found = strength(wave, rate, frequency(midi) * 2 ** (c / 1200))
+        if (found > top) [top, cents] = [found, c]
+      }
+      expect(Math.abs(cents), `MIDI ${midi} at ${rate} Hz`).toBeLessThan(1)
+    }
+  }
+  random.mockRestore()
 })
 it('accepts a single matching strum, not a held chord', () => {
   const lessons = courseLessons('guitar')

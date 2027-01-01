@@ -2,15 +2,29 @@ import { frequency } from '../instruments/theremin'
 import type { Stroke } from '../instruments/strikes'
 
 // Karplus–Strong: excite a short delay line with noise, low-pass each return.
+// One trip round the loop must last exactly one period of the note: a whole
+// number of samples, half a sample from the averaging low-pass and the rest
+// from a first-order all-pass, which delays without changing the loudness.
+// Without that fraction the top strings were up to a tenth of a semitone off.
 export function stringWave(rate: number, midi: number) {
-  const period = Math.max(2, Math.round(rate / frequency(midi) - 0.5))
+  const hz = frequency(midi)
+  const loop = rate / hz - 0.5
+  const period = Math.max(2, Math.floor(loop - 0.1))
+  const delay = loop - period
+  const half = (Math.PI * hz) / rate
+  const c = Math.sin((1 - delay) * half) / Math.sin((1 + delay) * half)
   const data = new Float32Array(Math.floor(rate * 1.65))
   for (let i = 0; i < period; i++) data[i] = Math.random() * 2 - 1
+  let damped = 0
   for (let i = period; i < data.length; i++) {
     const k = i - period
-    data[i] = 0.994 * (data[k] + (k ? data[k - 1] : 0)) * 0.5
+    const input = 0.994 * (data[k] + (k ? data[k - 1] : 0)) * 0.5
+    data[i] = c * (input - data[i - 1]) + damped
+    damped = input
   }
-  return data
+  // The all-pass may overshoot the ±1 excitation for a few samples.
+  const peak = data.reduce((top, s) => Math.max(top, Math.abs(s)), 0)
+  return data.map((s) => s / peak)
 }
 
 export class Strings {

@@ -61,7 +61,7 @@ Preferenze e lezioni completate vengono ricordate in localStorage se disponibile
 
 ### Chitarra (4)
 - La sinistra sceglie con l’altezza una delle quattro fasce d’accordo. La destra attraversa le corde nei due sensi con intensità proporzionale alla velocità. I ruoli si scambiano nella modalità mancino.
-- Sei corde sintetizzate con Karplus–Strong, senza campioni esterni. Giri trasponibili I–V–vi–IV maggiore e i–VI–III–VII minore.
+- Sei corde sintetizzate con Karplus–Strong, senza campioni esterni. Un filtro passa-tutto nell’anello corregge la frazione di campione del periodo: ogni corda resta entro un centesimo di semitono a 44,1 e 48 kHz. Giri trasponibili I–V–vi–IV maggiore e i–VI–III–VII minore.
 
 ### Batteria (5)
 - Quattro zone da sinistra: cassa, rullante, charleston, clap. Ogni mano colpisce verso il basso, la velocità dà l’intensità, la risalita è silenziosa. Oscillatori e rumore filtrato, senza campioni esterni.
