@@ -116,7 +116,7 @@ Le lezioni sono descritte in file JSON. Si usano melodie di pubblico dominio o o
 - Overlay attivo di default: 21 articolazioni, valori e nomi degli effetti. Scie, particelle, anello audio e neon reagiscono a mani e mix finale; rotazione automatica opzionale ogni 12 secondi.
 - Colori delle mani e opzione "Solo gesti" per registrare su sfondo scuro senza immagine della webcam.
 - Registrazione con audio finale in 9:16 (720×1280) o 16:9 (1280×720), conto alla rovescia di tre secondi. Inquadratura intera predefinita o ritaglio centrale opzionale del file. Etichette a 32 px.
-- Si salva in MP4 se il browser lo consente, altrimenti in WebM.
+- Ordine di preferenza del formato: MP4 con H.264 e AAC, MP4 con i codec predefiniti del browser, WebM con VP8 e Opus, WebM generico. Si usa il primo che il browser dichiara e avvia davvero.
 - I menu non sono mai inclusi. Le guide sono opzionali. La registrazione si ferma cambiando scheda.
 
 ## 9. Tecnologia

@@ -67,6 +67,22 @@ L’uscita Web MIDI è sperimentale: testata solo con una porta simulata, non co
 
 `M` silenzia anche il MIDI. **Ferma tutte le note** interrompe l’invio finché togli entrambe le mani dall’inquadratura. La porta scelta viene ricordata localmente, ma a ogni nuova sessione devi riattivare l’uscita.
 
+### Come funziona e limiti
+
+Ogni fotogramma della webcam passa a un Web Worker con MediaPipe Hand Landmarker, su GPU con ripiego su CPU. Le 21 articolazioni di ogni mano diventano segnali: posizione filtrata del palmo, pinch, dita alzate, apertura. Gli strumenti li traducono in suono con la Web Audio API e, se attivi l’uscita, in messaggi Web MIDI. La mappa delle cartelle è nelle [specifiche](docs/SPECIFICHE.md#9-tecnologia).
+
+- Il tracking dipende da luce, webcam e scheda grafica. Sotto il video trovi FPS e latenza; se il tracking rallenta, l’app alleggerisce la grafica e lo segnala.
+- Il formato della clip dipende dal browser: MP4 con H.264 e AAC dove disponibile, altrimenti MP4 con i codec scelti dal browser oppure WebM. Non tutti i lettori aprono queste varianti.
+- I test automatici usano coordinate sintetiche e un browser simulato, senza webcam: verificano la logica, non la qualità del riconoscimento su mani reali.
+
+```sh
+npm run typecheck
+npm test
+npm run build
+```
+
+La CI esegue test e build su Node 22 e 24 a ogni push o pull request verso `main`.
+
 ### Privacy e contributi
 
 La webcam serve al rilevamento anche con **Solo gesti**, che esclude l’immagine della camera dal video salvato. L’app non richiede account o microfono e non invia immagini, brani o registrazioni a servizi esterni. Modello MediaPipe e WASM sono serviti localmente. Se consentito, il browser ricorda impostazioni, tre preset e progressi in localStorage, non i file.
@@ -129,6 +145,22 @@ Web MIDI output is experimental. It has only been tested with a simulated port, 
 | Effects during track playback | Map CC 20 filter, 21 resonance, 22 reverb, 23 delay and 24 stutter in your DAW. Each CC is 0 when its effect is off or both hands leave the frame | Selected |
 
 `M` also mutes MIDI. **Stop all notes** suspends output until both hands leave the frame. The chosen port is remembered locally, but you must switch output on again for each new session.
+
+### How it works and limits
+
+Each webcam frame goes to a Web Worker running MediaPipe Hand Landmarker on the GPU, with a CPU fallback. The 21 joints of each hand become signals: filtered palm position, pinch, raised fingers and openness. Instruments turn them into sound with the Web Audio API and, if you switch the output on, into Web MIDI messages. The folder map is in the [specification](docs/SPECIFICHE.md#9-tecnologia).
+
+- Tracking depends on light, webcam and graphics hardware. FPS and latency are shown below the video; when tracking slows down, the app lightens the visuals and tells you.
+- The clip format depends on the browser: MP4 with H.264 and AAC where available, otherwise MP4 with the browser’s own codecs or WebM. Not every player opens those variants.
+- Automated tests use synthetic coordinates and a simulated browser, with no webcam: they check the logic, not recognition quality on real hands.
+
+```sh
+npm run typecheck
+npm test
+npm run build
+```
+
+CI runs the tests and the build on Node 22 and 24 for every push or pull request to `main`.
 
 ### Privacy and contributions
 
