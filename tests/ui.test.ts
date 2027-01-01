@@ -123,6 +123,8 @@ it('renders both languages, permission errors, stage and keyboard mute', async (
   ready!()
   expect(get('stage').hidden).toBe(false)
   expect(document.activeElement).toBe(get('stage'))
+  // The note changes continuously while playing: no screen reader queue.
+  expect(get('note').getAttribute('aria-live')).toBe('off')
   for (const id of ['instrument', 'key', 'bpm', 'language']) {
     for (const key of ['5', 'v', 'r', 'm', '?']) {
       const event = new KeyboardEvent('keydown', {

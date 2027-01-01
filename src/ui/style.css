@@ -132,7 +132,7 @@ select,
 button {
   padding: 12px;
   border-radius: 10px;
-  border: 1px solid #bbc7c2;
+  border: 1px solid #7d8e87;
   background: transparent;
 }
 button {
@@ -148,6 +148,15 @@ button:hover {
 :disabled {
   opacity: 0.55;
   cursor: default;
+}
+/* One ring for every control: the browser default is dark on dark buttons. */
+:focus-visible {
+  outline: 3px solid #13705e;
+  outline-offset: 2px;
+}
+/* The stage takes focus from script only so that shortcuts work at once. */
+#stage:focus {
+  outline: none;
 }
 #start,
 #mute {
@@ -272,7 +281,7 @@ button:hover {
 }
 .song input[type='number'] {
   background: none;
-  border: 1px solid #bcc9c0;
+  border: 1px solid #7d8e87;
   width: 80px;
 }
 .song input[type='range'] {
@@ -440,7 +449,9 @@ video {
 #stage aside {
   max-height: 95vh;
   overflow-y: auto;
-  padding: 0 8px 10px 0;
+  /* Room on the left so the scroll box does not clip the focus ring. */
+  padding: 0 8px 10px 5px;
+  margin-left: -5px;
 }
 #stage aside > .row:has(#title) {
   flex-wrap: wrap;
@@ -510,7 +521,7 @@ label.row {
 #stop {
   background: transparent;
   color: inherit;
-  border-color: #bcc9c0;
+  border-color: #7d8e87;
 }
 @media (max-width: 800px) {
   #welcome,

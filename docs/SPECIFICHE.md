@@ -25,6 +25,8 @@ Cinque strumenti sintetizzati, effetti gestuali su un brano locale, 18 lezioni, 
 
 Tasti rapidi fuori dai campi di testo o numerici e dai menu (caselle e cursori non li sospendono): Spazio play/stop brano, R registra/termina, M silenzia, 1–5 cambia strumento in Suona, V cambia stile, ? apre la guida, Esc la chiude. Su un pulsante o una casella, Spazio attiva quel controllo.
 
+Da tastiera ogni controllo mostra lo stesso anello di focus; i bordi di menu, campi numerici e pulsante di uscita hanno contrasto di almeno 3:1 sullo sfondo. La nota corrente, che cambia di continuo, non viene annunciata ai lettori di schermo.
+
 Preferenze e lezioni completate vengono ricordate in localStorage se disponibile. Tre slot richiamano configurazioni di strumenti, grafica, registrazione, effetti, canale MIDI e silenziamento interno. La scelta della porta MIDI (ID) è locale e indipendente dai preset. Sono esclusi file, fotogrammi e identificativi delle webcam. Origini diverse (host, porta o protocollo) hanno archivi separati.
 
 ## 4. Gesti comuni
