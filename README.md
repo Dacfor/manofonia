@@ -33,7 +33,7 @@ Parti a volume basso, premi **Inizia** e consenti la webcam. Mostra entrambi i p
 
 In **Suona** scegli uno strumento con i tasti 1–5. Per il pinch unisci pollice e indice, poi separali per rilasciare la nota.
 
-Le scorciatoie sono sospese nei campi e nei menu. Su un pulsante, Spazio attiva quel pulsante.
+Le scorciatoie sono sospese nei campi di testo o numerici e nei menu; restano attive su caselle e cursori. Su un pulsante o una casella, Spazio attiva quel controllo.
 
 | Tasto | Strumento | Gesto iniziale |
 |---|---|---|
@@ -96,7 +96,7 @@ Start at low volume, press **Start** and allow camera access. Show both palms ap
 
 In **Perform**, press 1–5 to switch instruments. To pinch, touch your thumb and index finger together, then separate them to release the note.
 
-Shortcuts pause while a field or menu has focus. On a button, Space activates that button.
+Shortcuts pause while a text or number field or a menu has focus; they keep working on checkboxes and sliders. On a button or checkbox, Space activates that control.
 
 | Key | Instrument | First gesture |
 |---|---|---|

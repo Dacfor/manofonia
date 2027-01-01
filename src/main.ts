@@ -796,6 +796,19 @@ el('mute').onclick = toggleMute
 const help = el<HTMLDialogElement>('helpDialog')
 el('helpButton').onclick = () => help.showModal()
 el('stop').onclick = () => stop()
+// Shortcuts pause only where letters and digits belong to the control itself:
+// text and number fields and menus. Checkboxes and sliders never need them.
+const typing = (target: Element | null) => {
+  const field = target?.closest('input,select,textarea,[contenteditable]')
+  return (
+    !!field &&
+    !(
+      field instanceof HTMLInputElement &&
+      ['checkbox', 'range'].includes(field.type)
+    )
+  )
+}
+
 document.addEventListener('keydown', (e) => {
   const target = e.target instanceof Element ? e.target : null
   if (
@@ -806,7 +819,7 @@ document.addEventListener('keydown', (e) => {
     e.ctrlKey ||
     e.metaKey ||
     e.altKey ||
-    target?.closest('input,select,textarea,[contenteditable]')
+    typing(target)
   )
     return
   if (e.key === '?') {
@@ -815,7 +828,11 @@ document.addEventListener('keydown', (e) => {
     return
   }
   if (el('stage').hidden) return
-  if (e.code === 'Space' && hasSong() && !target?.closest('button,summary,a')) {
+  if (
+    e.code === 'Space' &&
+    hasSong() &&
+    !target?.closest('button,summary,a,input[type=checkbox]')
+  ) {
     e.preventDefault()
     toggleSong()
     return

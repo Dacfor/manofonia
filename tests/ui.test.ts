@@ -136,6 +136,18 @@ it('renders both languages, permission errors, stage and keyboard mute', async (
   }
   expect(get('instrument').value).toBe('theremin')
   expect(get('recordError').textContent).toBe('')
+  for (const id of ['guides', 'master']) {
+    for (const label of [en.unmute, en.mute]) {
+      const event = new KeyboardEvent('keydown', {
+        key: 'm',
+        bubbles: true,
+        cancelable: true,
+      })
+      get(id).dispatchEvent(event)
+      expect(event.defaultPrevented).toBe(true)
+      expect(get('muteLabel').textContent).toBe(label)
+    }
+  }
   get('savePreset').click()
   expect(get('hint').textContent).toBe(en.both)
   document.dispatchEvent(new KeyboardEvent('keydown', { key: 'v' }))
