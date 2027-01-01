@@ -41,6 +41,7 @@ Preferenze e lezioni completate vengono ricordate in localStorage se disponibile
 - Filtro One Euro contro il tremolio; soglie con isteresi.
 - Calibrazione di 5 secondi per l'area di gioco.
 - Correzione destra/sinistra con video specchiato e opzione per mancini.
+- Se il modello assegna la stessa etichetta a due mani, restano entrambe attive: quella più a sinistra sul palco specchiato vale come sinistra. Con etichette diverse conta sempre l’etichetta, anche a mani incrociate.
 - Per le note sostenute, una mano assente scade 150 ms dopo l’ultimo risultato positivo ricevuto. In attesa del worker la scadenza di sicurezza varia da 150 a 320 ms, con rilascio programmato anche sul clock audio. Pennate e percussioni hanno inviluppi a decadimento naturale.
 
 ## 5. Strumenti

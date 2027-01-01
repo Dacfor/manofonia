@@ -82,12 +82,26 @@ export class Hand {
   }
 }
 
+// The detector sometimes gives both hands the same label, and the second one
+// would then be ignored. Two hands in view are one of each: on the mirrored
+// stage the user's left hand is normally the one further left.
+export function separate(palms: Palm[]): Palm[] {
+  const [a, b] = palms
+  if (palms.length !== 2 || a.side !== b.side) return palms
+  const [left, right] = a.x <= b.x ? [a, b] : [b, a]
+  return [
+    { ...left, side: 'Left' },
+    { ...right, side: 'Right' },
+  ]
+}
+
 export function acceptFrame(
   hands: Record<Side, Hand>,
-  palms: Palm[],
+  detected: Palm[],
   captured: number,
   now: number,
 ) {
+  const palms = separate(detected)
   for (const side of ['Left', 'Right'] as const) {
     const p = palms.find((p) => p.side === side)
     // Never replay a frame that was outstanding through a prolonged stall.

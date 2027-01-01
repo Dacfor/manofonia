@@ -5,7 +5,13 @@ import {
   pitch,
   pitchSide,
 } from '../src/instruments/theremin'
-import { Hand, mirrorPalm, OneEuro } from '../src/gestures/hands'
+import {
+  Hand,
+  OneEuro,
+  acceptFrame,
+  mirrorPalm,
+  separate,
+} from '../src/gestures/hands'
 import { cameraError } from '../src/tracking/camera'
 
 it('mirrors palm coordinates and keeps the physical hand labels', () => {
@@ -15,6 +21,22 @@ it('mirrors palm coordinates and keeps the physical hand labels', () => {
   expect(mirrorPalm(points, 'Right').side).toBe('Right')
   expect(pitchSide(false)).toBe('Right')
   expect(pitchSide(true)).toBe('Left')
+})
+it('keeps both hands when the detector repeats a label', () => {
+  const near = { x: 0.7, y: 0.4, side: 'Right' as const },
+    far = { x: 0.2, y: 0.6, side: 'Right' as const }
+  expect(separate([near, far])).toEqual([
+    { ...far, side: 'Left' },
+    { ...near, side: 'Right' },
+  ])
+  // Distinct labels win over position, so crossed hands stay crossed.
+  const crossed = [near, { ...far, side: 'Left' as const }].reverse()
+  expect(separate(crossed)).toBe(crossed)
+  expect(separate([near])).toEqual([near])
+  const hands = { Left: new Hand(), Right: new Hand() }
+  acceptFrame(hands, [near, far], 0, 10)
+  expect(hands.Left.at(10)).toMatchObject({ x: 0.2, y: 0.6 })
+  expect(hands.Right.at(10)).toMatchObject({ x: 0.7, y: 0.4 })
 })
 it('retains only short gaps, then resets the filter', () => {
   const hand = new Hand()
