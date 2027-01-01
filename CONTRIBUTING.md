@@ -25,4 +25,6 @@ npm test
 npm run build
 ```
 
+`npm run typecheck` segnala anche variabili e parametri inutilizzati; non c’è un linter separato. / `npm run typecheck` also reports unused variables and parameters; there is no separate linter.
+
 Per provare la build locale / To try the local build: `npm run preview`.
