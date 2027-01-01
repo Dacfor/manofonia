@@ -203,6 +203,17 @@ function labels() {
   if (strings) el('keyHelp').textContent = t.guitarHelp + ' ' + t.reverse
   if (percussion) el('keyHelp').textContent = t.drumHelp
   el('title').textContent = effect ? t.effects : t[kind()]
+  // The welcome screen introduces the instrument that Start will open,
+  // which after a reload is the one saved last, not always the theremin.
+  el('chosen').textContent = t[kind()]
+  el('firstSteps').textContent = {
+    theremin: t.help,
+    accordion: t.accHelp,
+    piano: t.pianoHelp,
+    guitar: t.guitarHelp,
+    drums: t.drumHelp,
+  }[kind()]
+  el('artLegend').hidden = kind() !== 'theremin'
   el('left').textContent = t.left + ' · ' + (lefty.checked ? t.pitch : t.volume)
   el('right').textContent =
     t.right + ' · ' + (lefty.checked ? t.volume : t.pitch)

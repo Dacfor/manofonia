@@ -18,7 +18,7 @@ Cinque strumenti sintetizzati, effetti gestuali su un brano locale, 18 lezioni, 
 
 ## 3. Schermate
 
-1. **Avvio:** pulsante "Inizia" (attiva audio e camera), scelta della camera, spiegazione dei permessi.
+1. **Avvio:** pulsante "Inizia" (attiva audio e camera), scelta della camera, spiegazione dei permessi, nome e gesto di base dello strumento che si aprirà (l’ultimo salvato).
 2. **Palco:** video specchiato, zone suonabili, strumento attivo, volumi, registrazione, "Silenzia tutto".
 3. **Il mio brano:** caricamento, forma d'onda semplice, tonalità, BPM, assegnazione degli effetti.
 4. **Impara:** elenco delle lezioni per strumento e avanzamento.

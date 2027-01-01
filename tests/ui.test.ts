@@ -217,7 +217,13 @@ it('renders both languages, permission errors, stage and keyboard mute', async (
   expect(track.stop).toHaveBeenCalled()
   expect(get('welcome').hidden).toBe(false)
   expect(document.activeElement).toBe(get('start'))
+  expect(get('chosen').textContent).toBe(en.guitar)
+  expect(get('firstSteps').textContent).toBe(en.guitarHelp)
+  expect(get('artLegend').hidden).toBe(true)
   change('instrument', 'theremin')
+  expect(get('chosen').textContent).toBe(en.theremin)
+  expect(get('firstSteps').textContent).toBe(en.help)
+  expect(get('artLegend').hidden).toBe(false)
   change('camera', 'usb')
   Object.defineProperty(document, 'hidden', {
     value: false,
